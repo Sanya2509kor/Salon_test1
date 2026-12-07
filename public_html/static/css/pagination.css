@@ -1,0 +1,119 @@
+/* static/css/pagination.css - Стили для пагинации */
+.pagination-wrapper {
+    margin: 2rem 0 1rem;
+}
+
+.pagination-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pagination-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pagination-item {
+    display: inline-block;
+}
+
+.pagination-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 0.75rem;
+    background: white;
+    color: #c44569;
+    text-decoration: none;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: 1px solid #e5e7eb;
+}
+
+.pagination-link i {
+    font-size: 0.8rem;
+}
+
+.pagination-item.active .pagination-link {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    color: white;
+    border-color: transparent;
+}
+
+.pagination-item:not(.disabled):not(.active) .pagination-link:active {
+    transform: scale(0.95);
+}
+
+.pagination-item.disabled .pagination-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f8f9fa;
+}
+
+.pagination-item.ellipsis .pagination-link {
+    background: transparent;
+    border: none;
+    cursor: default;
+}
+
+.pagination-info {
+    text-align: center;
+}
+
+.pagination-text {
+    font-size: 0.8rem;
+    color: #6c757d;
+    background: #f8f9fa;
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pagination-text i {
+    color: #c44569;
+    font-size: 0.7rem;
+}
+
+@media (min-width: 768px) {
+    .pagination-container {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .pagination-list {
+        gap: 0.5rem;
+    }
+    
+    .pagination-item:not(.disabled):not(.active) .pagination-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(196, 69, 105, 0.2);
+        border-color: #c44569;
+    }
+}
+
+@media (max-width: 480px) {
+    .pagination-link {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 0.5rem;
+        font-size: 0.8rem;
+    }
+    
+    .pagination-text {
+        font-size: 0.7rem;
+    }
+}

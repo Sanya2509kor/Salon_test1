@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Политика конфиденциальности | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+    /* ===== СТИЛИ ДЛЯ СТРАНИЦЫ ПОЛИТИКИ ===== */
+    .policy-page {
+        padding: 60px 0;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .policy-card {
+        background: white;
+        border-radius: 16px;
+        padding: 50px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .policy-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #4a90d9, #6c5ce7, #4a90d9);
+        background-size: 200% 100%;
+        animation: gradientMove 3s ease infinite;
+    }
+
+    @keyframes gradientMove {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    .policy-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #f1f3f5;
+    }
+
+    .policy-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #e8f0fe, #d4e4f7);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 30px;
+        color: #4a90d9;
+    }
+
+    .policy-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 8px;
+    }
+
+    .policy-subtitle {
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .policy-subtitle .update-date {
+        color: #4a90d9;
+        font-weight: 500;
+    }
+
+    .policy-content {
+        color: #2d3748;
+        line-height: 1.8;
+    }
+
+    .policy-content h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-top: 40px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f1f3f5;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .policy-content h2 .section-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #4a90d9;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 14px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .policy-content h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-top: 24px;
+        margin-bottom: 12px;
+    }
+
+    .policy-content p {
+        margin-bottom: 16px;
+        font-size: 15px;
+        color: #4a5568;
+    }
+
+    .policy-content ul, .policy-content ol {
+        margin-bottom: 16px;
+        padding-left: 24px;
+    }
+
+    .policy-content ul li, .policy-content ol li {
+        margin-bottom: 8px;
+        font-size: 15px;
+        color: #4a5568;
+    }
+
+    .policy-content ul li::marker {
+        color: #4a90d9;
+    }
+
+    .policy-highlight-box {
+        background: linear-gradient(135deg, #f8f9fa, #e8f0fe);
+        border-left: 4px solid #4a90d9;
+        padding: 20px 24px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .policy-highlight-box strong {
+        color: #1a202c;
+    }
+
+    .policy-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-size: 14px;
+    }
+
+    .policy-table thead {
+        background: #f8f9fa;
+    }
+
+    .policy-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #1a202c;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .policy-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e9ecef;
+        color: #4a5568;
+    }
+
+    .policy-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .policy-footer {
+        margin-top: 50px;
+        padding-top: 30px;
+        border-top: 2px solid #f1f3f5;
+        text-align: center;
+    }
+
+    .policy-footer .contact-info {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    .policy-footer .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #4a5568;
+        font-size: 14px;
+    }
+
+    .policy-footer .contact-item i {
+        color: #4a90d9;
+        font-size: 16px;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        background: #4a90d9;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+
+    .btn-back:hover {
+        background: #357abd;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 217, 0.3);
+    }
+
+    .btn-back i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-back:hover i {
+        transform: translateX(-4px);
+    }
+
+    /* Содержание */
+    .policy-toc {
+        background: #f8f9fa;
+        padding: 20px 24px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+
+    .policy-toc-title {
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+
+    .policy-toc-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 20px;
+        list-style: none;
+        padding: 0;
+    }
+
+    .policy-toc-list li {
+        margin-bottom: 4px;
+    }
+
+    .policy-toc-list a {
+        color: #4a90d9;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s;
+    }
+
+    .policy-toc-list a:hover {
+        color: #357abd;
+        text-decoration: underline;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .policy-page {
+            padding: 30px 0;
+        }
+
+        .policy-card {
+            padding: 24px 20px;
+        }
+
+        .policy-title {
+            font-size: 24px;
+        }
+
+        .policy-content h2 {
+            font-size: 19px;
+        }
+
+        .policy-content h3 {
+            font-size: 16px;
+        }
+
+        .policy-content p,
+        .policy-content ul li,
+        .policy-content ol li {
+            font-size: 14px;
+        }
+
+        .policy-toc-list {
+            grid-template-columns: 1fr;
+        }
+
+        .policy-footer .contact-info {
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .policy-table {
+            font-size: 12px;
+        }
+
+        .policy-table th,
+        .policy-table td {
+            padding: 8px 10px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .policy-card {
+            padding: 20px 16px;
+        }
+
+        .policy-title {
+            font-size: 20px;
+        }
+
+        .policy-header {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+        }
+
+        .policy-icon {
+            width: 56px;
+            height: 56px;
+            font-size: 24px;
+        }
+
+        .policy-content h2 .section-number {
+            width: 26px;
+            height: 26px;
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="policy-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="policy-card">
+                    <!-- Шапка -->
+                    <div class="policy-header">
+                        <div class="policy-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h1 class="policy-title">Политика конфиденциальности</h1>
+                        <p class="policy-subtitle">
+                            Последнее обновление: <span class="update-date">1 августа 2026 г.</span>
+                        </p>
+                    </div>
+
+                    <!-- Содержание -->
+                    <div class="policy-toc">
+                        <div class="policy-toc-title">Содержание</div>
+                        <ul class="policy-toc-list">
+                            <li><a href="#section1">1. Общие положения</a></li>
+                            <li><a href="#section2">2. Какие данные мы собираем</a></li>
+                            <li><a href="#section3">3. Как мы используем данные</a></li>
+                            <li><a href="#section4">4. Правовые основания обработки</a></li>
+                            <li><a href="#section5">5. Передача данных третьим лицам</a></li>
+                            <li><a href="#section6">6. Хранение и защита данных</a></li>
+                            <li><a href="#section7">7. Ваши права</a></li>
+                            <li><a href="#section8">8. Файлы cookie</a></li>
+                            <li><a href="#section9">9. Изменения политики</a></li>
+                            <li><a href="#section10">10. Контакты</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-content">
+                        <!-- Раздел 1 -->
+                        <h2 id="section1">
+                            <span class="section-number">1</span>
+                            Общие положения
+                        </h2>
+                        <p>
+                            Настоящая Политика конфиденциальности (далее — «Политика») регулирует порядок сбора, 
+                            обработки, хранения и защиты персональных данных пользователей сайта 
+                            <strong>BeautyStudio</strong> (далее — «Сайт»).
+                        </p>
+                        <p>
+                            Регистрируясь на Сайте и используя наши услуги, вы даете свое согласие на обработку 
+                            персональных данных в соответствии с условиями настоящей Политики и действующим 
+                            законодательством Российской Федерации, включая Федеральный закон № 152-ФЗ 
+                            «О персональных данных».
+                        </p>
+
+                        <div class="policy-highlight-box">
+                            <strong>Важно:</strong> Если вы не согласны с условиями настоящей Политики, 
+                            пожалуйста, не используйте Сайт и не регистрируйтесь на нем.
+                        </div>
+
+                        <!-- Раздел 2 -->
+                        <h2 id="section2">
+                            <span class="section-number">2</span>
+                            Какие данные мы собираем
+                        </h2>
+                        <p>В процессе регистрации и использования Сайта мы можем собирать следующие данные:</p>
+                        
+                        <h3>2.1. Данные, предоставляемые пользователем</h3>
+                        <ul>
+                            <li><strong>Имя и фамилия</strong> — для персонализированного обращения</li>
+                            <li><strong>Номер телефона</strong> — для связи, подтверждения записи и уведомлений</li>
+                            <li><strong>Email адрес</strong> — для отправки уведомлений и рассылок (с вашего согласия)</li>
+                            <li><strong>Telegram ID и Chat ID</strong> — для уведомлений через Telegram (с вашего согласия)</li>
+                            <li><strong>Фотографии</strong> — для аватара и портфолио (с вашего согласия)</li>
+                        </ul>
+
+                        <h3>2.2. Технические данные</h3>
+                        <ul>
+                            <li><strong>IP-адрес</strong> — для обеспечения безопасности и аналитики</li>
+                            <li><strong>User-Agent</strong> — информация о браузере и устройстве</li>
+                            <li><strong>Cookies</strong> — для улучшения работы Сайта</li>
+                            <li><strong>Дата и время регистрации</strong> — для фиксации факта согласия</li>
+                        </ul>
+
+                        <h3>2.3. Данные об использовании</h3>
+                        <ul>
+                            <li><strong>История записей</strong> — информация о процедурах, времени и мастере</li>
+                            <li><strong>История комментариев</strong> — отзывы и комментарии о работе</li>
+                            <li><strong>История заказов</strong> — совершенные покупки и оплаты</li>
+                        </ul>
+
+                        <!-- Раздел 3 -->
+                        <h2 id="section3">
+                            <span class="section-number">3</span>
+                            Как мы используем данные
+                        </h2>
+                        <p>Собранные данные используются для следующих целей:</p>
+                        <ul>
+                            <li><strong>Оказание услуг</strong> — запись на процедуры, обработка заказов</li>
+                            <li><strong>Коммуникация</strong> — уведомления о статусе записи, напоминания</li>
+                            <li><strong>Кастомизация</strong> — персонализация контента и рекомендаций</li>
+                            <li><strong>Маркетинг</strong> — отправка рекламных и информационных рассылок (только с вашего согласия)</li>
+                            <li><strong>Аналитика</strong> — улучшение качества обслуживания и работы Сайта</li>
+                            <li><strong>Безопасность</strong> — предотвращение мошенничества и защита данных</li>
+                        </ul>
+
+                        <div class="policy-highlight-box">
+                            <strong>Важно:</strong> Мы не передаем ваши персональные данные третьим лицам без вашего 
+                            явного согласия, за исключением случаев, предусмотренных законодательством РФ.
+                        </div>
+
+                        <!-- Раздел 4 -->
+                        <h2 id="section4">
+                            <span class="section-number">4</span>
+                            Правовые основания обработки
+                        </h2>
+                        <p>Обработка персональных данных осуществляется на следующих основаниях:</p>
+                        <ul>
+                            <li><strong>Согласие пользователя</strong> (п. 1 ч. 1 ст. 6 ФЗ-152) — при регистрации вы даете согласие на обработку данных</li>
+                            <li><strong>Исполнение договора</strong> (п. 5 ч. 1 ст. 6 ФЗ-152) — для оказания услуг по записи</li>
+                            <li><strong>Законные интересы</strong> — для улучшения качества услуг и безопасности</li>
+                        </ul>
+
+                        <p>Для рекламных рассылок мы запрашиваем <strong>отдельное согласие</strong> в соответствии с 
+                        Федеральным законом № 38-ФЗ «О рекламе».</p>
+
+                        <!-- Раздел 5 -->
+                        <h2 id="section5">
+                            <span class="section-number">5</span>
+                            Передача данных третьим лицам
+                        </h2>
+                        <p>Мы можем передавать ваши данные следующим категориям получателей:</p>
+                        <table class="policy-table">
+                            <thead>
+                                <tr>
+                                    <th>Получатель</th>
+                                    <th>Цель передачи</th>
+                                    <th>Объем данных</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Сервисы уведомлений (SMS.RU)</td>
+                                    <td>Отправка SMS-уведомлений</td>
+                                    <td>Номер телефона</td>
+                                </tr>
+                                <tr>
+                                    <td>Платёжные системы</td>
+                                    <td>Обработка платежей</td>
+                                    <td>Данные платежа</td>
+                                </tr>
+                                <tr>
+                                    <td>Аналитические сервисы</td>
+                                    <td>Аналитика и статистика</td>
+                                    <td>Обезличенные данные</td>
+                                </tr>
+                                <tr>
+                                    <td>Telegram</td>
+                                    <td>Уведомления через бота</td>
+                                    <td>Telegram ID, Chat ID</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>Все третьи лица обязаны обеспечивать конфиденциальность полученных данных.</p>
+
+                        <!-- Раздел 6 -->
+                        <h2 id="section6">
+                            <span class="section-number">6</span>
+                            Хранение и защита данных
+                        </h2>
+                        <h3>6.1. Сроки хранения</h3>
+                        <ul>
+                            <li>Данные хранятся в течение всего срока использования Сайта</li>
+                            <li>После удаления аккаунта данные хранятся до 30 дней в целях восстановления, затем удаляются</li>
+                            <li>История записей может храниться для налоговой отчетности до 5 лет</li>
+                        </ul>
+
+                        <h3>6.2. Меры безопасности</h3>
+                        <ul>
+                            <li><strong>Шифрование</strong> — все данные передаются по защищенному протоколу HTTPS</li>
+                            <li><strong>Хеширование</strong> — пароли хранятся в зашифрованном виде</li>
+                            <li><strong>Ограничение доступа</strong> — к данным имеют доступ только авторизованные сотрудники</li>
+                            <li><strong>Регулярные аудиты</strong> — проверка систем безопасности</li>
+                        </ul>
+
+                        <!-- Раздел 7 -->
+                        <h2 id="section7">
+                            <span class="section-number">7</span>
+                            Ваши права
+                        </h2>
+                        <p>В соответствии с ФЗ-152 вы имеете право:</p>
+                        <ul>
+                            <li><strong>На доступ</strong> — получить информацию о своих персональных данных</li>
+                            <li><strong>На исправление</strong> — изменить или дополнить данные</li>
+                            <li><strong>На удаление</strong> — запросить удаление данных («право быть забытым»)</li>
+                            <li><strong>На ограничение</strong> — ограничить обработку данных</li>
+                            <li><strong>На отзыв согласия</strong> — отозвать согласие на обработку данных</li>
+                            <li><strong>На отписку</strong> — отписаться от рассылок в любой момент</li>
+                        </ul>
+                        <p>Для реализации своих прав свяжитесь с нами через контакты, указанные ниже.</p>
+
+                        <!-- Раздел 8 -->
+                        <h2 id="section8">
+                            <span class="section-number">8</span>
+                            Файлы cookie
+                        </h2>
+                        <p>Сайт использует файлы cookie для улучшения работы и сбора аналитики.</p>
+                        
+                        <h3>8.1. Типы cookie</h3>
+                        <ul>
+                            <li><strong>Необходимые</strong> — для корректной работы сайта (сессия, аутентификация)</li>
+                            <li><strong>Функциональные</strong> — для запоминания настроек пользователя</li>
+                            <li><strong>Аналитические</strong> — для сбора статистики (Яндекс.Метрика, Google Analytics)</li>
+                        </ul>
+
+                        <h3>8.2. Управление cookie</h3>
+                        <p>
+                            Вы можете управлять cookie в настройках своего браузера. Отключение некоторых cookie 
+                            может повлиять на функциональность Сайта.
+                        </p>
+
+                        <!-- Раздел 9 -->
+                        <h2 id="section9">
+                            <span class="section-number">9</span>
+                            Изменения политики
+                        </h2>
+                        <p>
+                            Мы оставляем за собой право вносить изменения в настоящую Политику конфиденциальности. 
+                            Все изменения публикуются на этой странице с указанием даты последнего обновления.
+                        </p>
+                        <p>
+                            Рекомендуем периодически проверять эту страницу для ознакомления с актуальной версией 
+                            Политики.
+                        </p>
+
+                        <!-- Раздел 10 -->
+                        <h2 id="section10">
+                            <span class="section-number">10</span>
+                            Контакты
+                        </h2>
+                        <p>
+                            По всем вопросам, связанным с обработкой персональных данных, вы можете обратиться к нам:
+                        </p>
+                        <div class="policy-highlight-box">
+                            <p>
+                                <strong>Индивидуальный предприниматель:</strong><br>
+                                <span id="businessName">ИП Иванова Анна Сергеевна</span>
+                            </p>
+                            <p>
+                                <strong>Email:</strong> <a href="mailto:privacy@beautystudio.ru" style="color:#4a90d9;text-decoration:none;">privacy@beautystudio.ru</a><br>
+                                <strong>Телефон:</strong> <a href="tel:+79991234567" style="color:#4a90d9;text-decoration:none;">+7 (999) 123-45-67</a>
+                            </p>
+                            <p>
+                                <strong>Адрес:</strong><br>
+                                г. Москва, ул. Тверская, д. 1, офис 100
+                            </p>
+                            <p>
+                                <strong>Время работы:</strong><br>
+                                Пн-Пт: 10:00 - 20:00
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Футер -->
+                    <div class="policy-footer">
+                        <p style="color:#6b7280;font-size:14px;">
+                            <i class="fas fa-check-circle" style="color:#28a745;"></i>
+                            Документ актуален на <strong>1 августа 2026 г.</strong>
+                        </p>
+                        <a href="{% url 'user:registration' %}" class="btn-back">
+                            <i class="fas fa-arrow-left"></i>
+                            Вернуться к регистрации
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Отзывы клиентов | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="reviews-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Отзывы</span>
+            <h1 class="section-title">Что говорят клиенты</h1>
+            <p class="section-subtitle">Более 200 довольных клиентов за последний год</p>
+            
+            <div class="d-flex flex-column flex-md-row gap-3 justify-content-center mt-4">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'reviews:my_reviews' %}" class="btn-primary-custom">
+                        <i class="fas fa-star"></i>
+                        Мои отзывы
+                    </a>
+                    {% if not user_has_comment %}
+                        <button class="btn btn-outline-primary btn-lg rounded-pill px-4" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#addReviewModal">
+                            <i class="fas fa-plus me-2"></i>Оставить отзыв
+                        </button>
+                    {% else %}
+                        <a class="btn btn-primary btn-lg rounded-pill px-4" href="{% url 'reviews:add_review' %}">
+                            <i class="fas fa-plus me-2"></i>Оставить отзыв
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#loginModal">
+                        <i class="fas fa-pen"></i>
+                        Оставить отзыв
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Сетка отзывов -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for review in reviews %}
+            <div class="col">
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">
+                            {% if review.user.image %}
+                                <img src="{{ review.user.image.url }}" class="review-avatar-img" 
+                                     alt="{{ review.user.username }}" loading="lazy">
+                            {% else %}
+                                <div class="review-avatar-placeholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="review-user-info">
+                            <h3 class="review-username">{{ review.user.first_name|default:review.user.username }}</h3>
+                            <div class="review-rating">
+                                {% for i in "12345"|make_list %}
+                                    <i class="fas fa-star{% if forloop.counter > review.stars %}-o{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="review-content">
+                        {% if review.comment|length > 150 %}
+                            <p class="review-text">{{ review.comment|truncatechars:150 }}</p>
+                            <button class="btn-read-more" data-bs-toggle="modal" data-bs-target="#reviewModal{{ review.id }}">
+                                Читать полностью
+                            </button>
+                        {% else %}
+                            <p class="review-text">{{ review.comment|linebreaksbr }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="review-footer">
+                        <span class="review-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            {{ review.created_at|date:"d.m.Y" }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Модальное окно для полного отзыва -->
+            <div class="modal fade" id="reviewModal{{ review.id }}" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if review.user.image %}
+                                    <img src="{{ review.user.image.url }}" class="modal-avatar" alt="{{ review.user.username }}">
+                                {% else %}
+                                    <div class="modal-avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h5 class="mb-0">{{ review.user.first_name|default:review.user.username }}</h5>
+                                    <div class="modal-rating">
+                                        {% for i in "12345"|make_list %}
+                                            <i class="fas fa-star{% if forloop.counter > review.stars %}-o{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="modal-review-text">{{ review.comment|linebreaksbr }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <small class="text-muted me-auto">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                            <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Закрыть</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-comment-slash"></i>
+                    </div>
+                    <h3>Пока нет отзывов</h3>
+                    <p>Будьте первым, кто оставит отзыв о нашей работе!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Пагинация -->
+        {% if page_obj.has_other_pages %}
+        <div class="pagination-wrapper mt-4">
+            {% include "pagination.html" %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Модальное окно входа -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title gradient-text">Вход в систему</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="modal-icon mb-3">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <p class="mb-4">Чтобы оставить отзыв, пожалуйста, войдите в систему</p>
+                <a href="{% url 'user:login' %}?next={{ request.path }}" class="btn-primary-custom w-100">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Войти
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Модальное окно уведомления -->
+<div class="modal fade" id="addReviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title gradient-text">Уведомление</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="modal-icon mb-3">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <p class="mb-3">Вы уже оставили отзыв. Спасибо за ваше мнение!</p>
+                <p class="text-muted mb-4">Вы можете просмотреть или изменить его в разделе "Мои отзывы"</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-outline-primary rounded-pill px-4" data-bs-dismiss="modal">Закрыть</button>
+                    <a href="{% url 'reviews:my_reviews' %}" class="btn btn-primary rounded-pill px-4">Мои отзывы</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Работа со звёздами в модальном окне
+    const quickStars = document.querySelectorAll('#quickStars .star-label');
+    const quickStarInputs = document.querySelectorAll('#quickStars .star-input');
+    
+    function updateQuickStars(value) {
+        quickStars.forEach(star => {
+            const starValue = parseInt(star.getAttribute('data-value'));
+            if (starValue <= value) {
+                star.style.color = '#f7d794';
+            } else {
+                star.style.color = '#e5e7eb';
+            }
+        });
+    }
+    
+    quickStarInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            updateQuickStars(parseInt(this.value));
+        });
+    });
+    
+    quickStars.forEach(star => {
+        star.addEventListener('mouseenter', function() {
+            const hoverValue = parseInt(this.getAttribute('data-value'));
+            updateQuickStars(hoverValue);
+        });
+    });
+    
+    const starsContainer = document.getElementById('quickStars');
+    if (starsContainer) {
+        starsContainer.addEventListener('mouseleave', function() {
+            const checked = document.querySelector('#quickStars .star-input:checked');
+            if (checked) {
+                updateQuickStars(parseInt(checked.value));
+            } else {
+                quickStars.forEach(star => {
+                    star.style.color = '#e5e7eb';
+                });
+            }
+        });
+    }
+    
+    // Подсчёт символов
+    const quickComment = document.getElementById('quickComment');
+    const quickCharCount = document.getElementById('quickCharCount');
+    
+    if (quickComment && quickCharCount) {
+        quickCharCount.textContent = quickComment.value.length;
+        quickComment.addEventListener('input', function() {
+            const length = this.value.length;
+            quickCharCount.textContent = length;
+            quickCharCount.style.color = length > 450 ? '#dc3545' : length > 400 ? '#f59e0b' : '#6c757d';
+        });
+    }
+    
+    // Валидация формы
+    const quickForm = document.getElementById('quickReviewForm');
+    if (quickForm) {
+        quickForm.addEventListener('submit', function(e) {
+            const rating = document.querySelector('#quickStars .star-input:checked');
+            const comment = quickComment.value.trim();
+            
+            if (!rating) {
+                e.preventDefault();
+                alert('Пожалуйста, выберите оценку');
+                return false;
+            }
+            if (comment.length < 10) {
+                e.preventDefault();
+                alert('Комментарий должен содержать не менее 10 символов');
+                return false;
+            }
+            if (comment.length > 500) {
+                e.preventDefault();
+                alert('Комментарий не должен превышать 500 символов');
+                return false;
+            }
+        });
+    }
+});
+</script>
+{% endblock content %}

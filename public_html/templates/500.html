@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ошибка сервера | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/error.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="error-page text-center">
+    <div class="container">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="error-code">500</div>
+        <h1 class="error-title">Ошибка сервера</h1>
+        <p class="error-text">
+            Извините, на сервере произошла техническая ошибка.<br>
+            Мы уже работаем над её устранением. Пожалуйста, попробуйте позже.
+        </p>
+        <div class="error-actions">
+            <a href="{% url 'main:index' %}" class="error-btn error-btn-primary">
+                <i class="fas fa-home"></i>
+                На главную
+            </a>
+            <button onclick="location.reload()" class="error-btn error-btn-secondary">
+                <i class="fas fa-sync-alt"></i>
+                Обновить
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

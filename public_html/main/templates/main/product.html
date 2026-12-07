@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="product-page">
+    <div class="container">
+        <!-- Кнопка назад -->
+        <div class="back-to-home mb-4">
+            <a href="{% url 'main:index' %}" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                <span>Назад к услугам</span>
+            </a>
+        </div>
+
+        <div class="product-grid">
+            <!-- ГАЛЕРЕЯ -->
+            <div class="product-gallery">
+                <div class="main-image-container" id="swipeContainer">
+                    <img id="mainImage" src="{{ product.image.url }}" 
+                         alt="{{ product.name|escape }}" 
+                         class="main-image">
+                    
+                    <!-- Кнопки навигации (только если есть несколько фото) -->
+                    {% if product.images.all|length > 0 %}
+                    <button class="gallery-nav-btn prev-btn" id="prevBtn" aria-label="Предыдущее фото">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="gallery-nav-btn next-btn" id="nextBtn" aria-label="Следующее фото">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    {% endif %}
+                    
+                    <!-- Индикатор текущего фото -->
+                    <div class="image-counter" id="imageCounter">
+                        1 / {{ product.images.all|length|add:1 }}
+                    </div>
+                </div>
+                
+                <!-- Миниатюры -->
+                <div class="thumbnails" id="thumbnailsContainer">
+                    <div class="thumbnail-wrapper active" data-index="0">
+                        <img src="{{ product.image.url }}" 
+                             class="thumbnail" 
+                             alt="{{ product.name|escape }}">
+                    </div>
+                    
+                    {% for image in product.images.all %}
+                    <div class="thumbnail-wrapper" data-index="{{ forloop.counter }}">
+                        <img src="{{ image.image.url }}" 
+                             class="thumbnail" 
+                             alt="{{ image.description|default:product.name|escape }}">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ИНФОРМАЦИЯ О УСЛУГЕ -->
+            <div class="product-info">
+                <h1 class="product-title">{{ product.name|escape }}</h1>
+                
+                <!-- <div class="product-rating">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <span class="rating-text">4.9 • 128 отзывов</span>
+                </div> -->
+                
+                <div class="product-description">
+                    {{ product.description|escape|linebreaksbr }}
+                </div>
+                
+                <!-- ЦЕНА -->
+                <div class="price-section">
+                    {% if product.has_discount %}
+                        <div class="price-block has-discount">
+                            <span class="old-price">{{ product.price }} ₽</span>
+                            <span class="current-price">{{ product.get_discounted_price|floatformat:0 }} ₽</span>
+                            <span class="discount-badge">-{{ product.get_discount_percent }}%</span>
+                        </div>
+                    {% else %}
+                        <div class="price-block">
+                            <span class="current-price">{{ product.price }} ₽</span>
+                        </div>
+                    {% endif %}
+                    {% if product.price_str %}
+                        <span class="price-unit">{{ product.price_str }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- ВРЕМЯ ВЫПОЛНЕНИЯ -->
+                <div class="info-row">
+                    <i class="fas fa-clock"></i>
+                    <span>Время выполнения: <strong>{{ product.make_time|default:"1-2 часа" }}</strong></span>
+                </div>
+
+                <!-- ВЫБОР ЦВЕТОВ (если есть) -->
+                {% if product.available_colors.all %}
+                <div class="color-section">
+                    <h4>Выберите цвет/материал</h4>
+                    <div class="color-options" id="colorOptions">
+                        {% for color in product.available_colors.all %}
+                        <label class="color-option">
+                            <input type="checkbox" name="colors" value="{{ color.id }}" class="color-checkbox">
+                            {% if color.image %}
+                                <img src="{{ color.image.url }}" alt="{{ color.name|escape }}" 
+                                     class="color-image"
+                                     loading="lazy">
+                                <span class="color-tooltip">{{ color.name }}</span>
+                            {% else %}
+                                <span class="color-name">{{ color.name|escape }}</span>
+                            {% endif %}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p class="color-hint"><i class="fas fa-info-circle"></i> Можно выбрать несколько вариантов</p>
+                </div>
+                {% endif %}
+
+                <!-- КНОПКА ЗАПИСИ -->
+                <div class="booking-section">
+                    <a href="{% url 'order:appointment' %}?product_id={{ product.id }}" 
+                       id="appointmentLink" 
+                       class="btn btn-primary btn-lg booking-btn">
+                        <i class="fas fa-calendar-check"></i>
+                        Записаться онлайн
+                    </a>
+                    <p class="booking-hint">
+                        <i class="fas fa-shield-alt"></i>
+                        Бесплатная отмена за 2 дня
+                    </p>
+                </div>
+
+                <!-- ПРЕИМУЩЕСТВА -->
+                <div class="product-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-hand-sparkles"></i>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Стерильные инструменты</strong>
+                            <span>Одноразовые расходники</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Гарантия качества</strong>
+                            <span>Коррекция бесплатно</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Индивидуальный подход</strong>
+                            <span>Учитываем все пожелания</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Собираем все URL изображений
+    const images = [
+        "{{ product.image.url }}",
+        {% for image in product.images.all %}
+            "{{ image.image.url }}",
+        {% endfor %}
+    ];
+    
+    let currentIndex = 0;
+    const mainImage = document.getElementById('mainImage');
+    const thumbnails = document.querySelectorAll('.thumbnail-wrapper');
+    const imageCounter = document.getElementById('imageCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const swipeContainer = document.getElementById('swipeContainer');
+    
+    const hasMultipleImages = images.length > 1;
+    
+    // Обновление галереи
+    function updateGallery() {
+        if (!mainImage) return;
+        
+        // Анимация смены
+        mainImage.style.opacity = '0';
+        
+        setTimeout(() => {
+            mainImage.src = images[currentIndex];
+            mainImage.alt = '{{ product.name|escape }} - фото ' + (currentIndex + 1);
+            mainImage.style.opacity = '1';
+            
+            // Обновляем активную миниатюру
+            thumbnails.forEach((thumb, idx) => {
+                thumb.classList.toggle('active', idx === currentIndex);
+            });
+            
+            // Обновляем счётчик
+            if (imageCounter && hasMultipleImages) {
+                imageCounter.textContent = `${currentIndex + 1} / ${images.length}`;
+            }
+        }, 200);
+    }
+    
+    // Смена изображения
+    window.changeImage = function(index) {
+        if (index === currentIndex) return;
+        if (index >= 0 && index < images.length) {
+            currentIndex = index;
+            updateGallery();
+        }
+    };
+    
+    // Следующее
+    window.nextImage = function() {
+        if (!hasMultipleImages) return;
+        currentIndex = (currentIndex + 1) % images.length;
+        updateGallery();
+    };
+    
+    // Предыдущее
+    window.prevImage = function() {
+        if (!hasMultipleImages) return;
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        updateGallery();
+    };
+    
+    // Клики по миниатюрам
+    thumbnails.forEach((thumb, index) => {
+        thumb.addEventListener('click', () => changeImage(index));
+        // Для мобильных
+        thumb.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            changeImage(index);
+        });
+    });
+    
+    // Кнопки навигации
+    if (prevBtn) prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.prevImage();
+    });
+    if (nextBtn) nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.nextImage();
+    });
+    
+    // Свайпы для мобильных
+    if (swipeContainer && hasMultipleImages) {
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let touchStartTime = 0;
+        
+        swipeContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartTime = Date.now();
+        }, { passive: true });
+        
+        swipeContainer.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const swipeDistance = touchStartX - touchEndX;
+            const swipeTime = Date.now() - touchStartTime;
+            
+            // Если свайп быстрый (> 30px) и короткий (< 300ms)
+            if (Math.abs(swipeDistance) > 50 && swipeTime < 300) {
+                if (swipeDistance > 0) {
+                    window.nextImage();
+                } else {
+                    window.prevImage();
+                }
+            }
+        }, { passive: true });
+    }
+    
+    // Клавиатура
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') window.nextImage();
+        if (e.key === 'ArrowLeft') window.prevImage();
+    });
+    
+    // Запись с выбранными цветами
+    const appointmentLink = document.getElementById('appointmentLink');
+    if (appointmentLink) {
+        appointmentLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const selectedColors = Array.from(document.querySelectorAll('.color-checkbox:checked'))
+                                    .map(checkbox => checkbox.value);
+            
+            const baseUrl = this.href.split('?')[0];
+            const params = new URLSearchParams();
+            params.append('product_id', '{{ product.id }}');
+            selectedColors.forEach(color => params.append('colors', color));
+            
+            window.location.href = `${baseUrl}?${params.toString()}`;
+        });
+    }
+    
+    // Анимация при скролле
+    const animateElements = document.querySelectorAll('.product-info > *, .product-gallery');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeIn 0.5s ease forwards';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.05, rootMargin: '20px' });
+        
+        animateElements.forEach(el => {
+            el.style.opacity = '0';
+            observer.observe(el);
+        });
+    }
+});
+</script>
+{% endblock content %}

@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Модальное окно для полноразмерного изображения -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalImageTitle">Работа из портфолио</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="modal-image-container">
+                    <img src="" id="modalImage" class="modal-full-image" alt="Full size image">
+                    <div class="modal-nav">
+                        <button class="modal-nav-btn prev-modal-btn" id="modalPrevBtn" aria-label="Предыдущее">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="modal-counter" id="modalCounter">1/1</span>
+                        <button class="modal-nav-btn next-modal-btn" id="modalNextBtn" aria-label="Следующее">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-caption" id="modalCaption"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="portfolio-section">
+    <div class="container">
+        <!-- Заголовок секции -->
+        <div class="section-header text-center">
+            <h1 class="section-title gradient-text">Мои работы</h1>
+        </div>
+
+        <!-- Сетка портфолио -->
+        <div class="portfolio-grid">
+            {% for object in objects %}
+            <div class="portfolio-item">
+                <div class="portfolio-card">
+                    <!-- Карусель изображений -->
+                    <div class="portfolio-carousel">
+                        <div class="carousel-images">
+                            {% for image in object.images.all %}
+                            <div class="carousel-slide {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" 
+                                     alt="{{ object.name }}"
+                                     class="portfolio-image clickable-image"
+                                     data-bs-toggle="modal" 
+                                     data-bs-target="#imageModal"
+                                     data-fullsize="{{ image.image.url }}"
+                                     data-index="{{ forloop.counter0 }}"
+                                     data-object-id="{{ object.id }}"
+                                     loading="lazy">
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Навигация -->
+                        {% if object.images.count > 1 %}
+                        <div class="carousel-controls">
+                            <button class="carousel-nav prev-btn">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div class="carousel-counter">
+                                <span class="current-slide">1</span>
+                                <span class="counter-separator">/</span>
+                                <span class="total-slides">{{ object.images.count }}</span>
+                            </div>
+                            <button class="carousel-nav next-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Информация о работе -->
+                    <div class="portfolio-info">
+                        <h3 class="portfolio-title">{{ object.name }}</h3>
+                        <p class="portfolio-description">{{ object.description }}</p>
+                        
+                        <div class="portfolio-meta">
+                            <span class="portfolio-date">
+                                <i class="fas fa-calendar"></i>
+                                {{ object.created_at|date:"d.m.Y" }}
+                            </span>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="portfolio-actions">
+                            <button class="action-btn share-btn" onclick="shareWork(this)">
+                                <i class="fas fa-share-alt"></i>
+                                <span>Поделиться</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% include "pagination.html" %}
+
+        <!-- CTA секция -->
+        <div class="portfolio-cta">
+            <div class="cta-content">
+                <h2>Хотите такую же прическу?</h2>
+                <p>Запишитесь ко мне и получите бесплатную консультацию</p>
+                <a href="{% url 'order:appointment' %}" class="cta-btn primary-btn">
+                    <i class="fas fa-calendar-check"></i>
+                    Записаться
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ===== ИНИЦИАЛИЗАЦИЯ КАРУСЕЛЕЙ =====
+    const portfolioItems = document.querySelectorAll('.portfolio-item');
+    
+    portfolioItems.forEach(item => {
+        const carousel = item.querySelector('.portfolio-carousel');
+        if (!carousel) return;
+        
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const prevBtn = carousel.querySelector('.prev-btn');
+        const nextBtn = carousel.querySelector('.next-btn');
+        const currentSlideEl = carousel.querySelector('.current-slide');
+        const totalSlidesEl = carousel.querySelector('.total-slides');
+        
+        let currentSlide = 0;
+        
+        if (totalSlidesEl) {
+            totalSlidesEl.textContent = slides.length;
+        }
+        
+        function updateCarousel() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+            });
+            slides[currentSlide].classList.add('active');
+            if (currentSlideEl) {
+                currentSlideEl.textContent = currentSlide + 1;
+            }
+        }
+        
+        if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                updateCarousel();
+            });
+        }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentSlide = (currentSlide + 1) % slides.length;
+                updateCarousel();
+            });
+        }
+        
+        // Свайпы для карусели на телефоне
+        let touchStartX = 0;
+        carousel.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        
+        carousel.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    if (nextBtn) nextBtn.click();
+                } else {
+                    if (prevBtn) prevBtn.click();
+                }
+            }
+        }, { passive: true });
+        
+        updateCarousel();
+    });
+    
+    // ===== МОДАЛЬНОЕ ОКНО =====
+    const modalElement = document.getElementById('imageModal');
+    const modal = new bootstrap.Modal(modalElement);
+    const modalImage = document.getElementById('modalImage');
+    const modalTitle = document.getElementById('modalImageTitle');
+    const modalCounter = document.getElementById('modalCounter');
+    const modalPrevBtn = document.getElementById('modalPrevBtn');
+    const modalNextBtn = document.getElementById('modalNextBtn');
+    
+    let currentModalImages = [];
+    let currentModalIndex = 0;
+    let currentObjectTitle = '';
+    
+    // Собираем все изображения для модального окна
+    document.querySelectorAll('.clickable-image').forEach(img => {
+        img.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const objectId = this.getAttribute('data-object-id');
+            const objectTitle = this.closest('.portfolio-item').querySelector('.portfolio-title')?.textContent || 'Работа из портфолио';
+            currentObjectTitle = objectTitle;
+            
+            // Собираем все изображения этого объекта
+            currentModalImages = [];
+            document.querySelectorAll(`[data-object-id="${objectId}"]`).forEach(img => {
+                currentModalImages.push(img.getAttribute('data-fullsize'));
+            });
+            
+            // Находим индекс текущего изображения
+            const currentSrc = this.getAttribute('data-fullsize');
+            currentModalIndex = currentModalImages.indexOf(currentSrc);
+            if (currentModalIndex === -1) currentModalIndex = 0;
+            
+            // Обновляем модальное окно
+            updateModal();
+            modal.show();
+        });
+    });
+    
+    function updateModal() {
+        if (currentModalImages.length === 0) return;
+        
+        modalImage.style.opacity = '0';
+        setTimeout(() => {
+            modalImage.src = currentModalImages[currentModalIndex];
+            modalImage.alt = currentObjectTitle;
+            modalTitle.textContent = currentObjectTitle;
+            
+            // Обновляем счётчик
+            if (currentModalImages.length > 1) {
+                modalCounter.textContent = `${currentModalIndex + 1}/${currentModalImages.length}`;
+                modalCounter.style.display = 'inline-block';
+                modalPrevBtn.style.display = 'flex';
+                modalNextBtn.style.display = 'flex';
+            } else {
+                modalCounter.textContent = '1/1';
+                modalPrevBtn.style.display = 'none';
+                modalNextBtn.style.display = 'none';
+            }
+            
+            modalImage.style.opacity = '1';
+        }, 200);
+    }
+    
+    function navigateModal(direction) {
+        if (currentModalImages.length <= 1) return;
+        
+        currentModalIndex = (currentModalIndex + direction + currentModalImages.length) % currentModalImages.length;
+        updateModal();
+    }
+    
+    // Кнопки навигации
+    if (modalPrevBtn) {
+        modalPrevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navigateModal(-1);
+        });
+    }
+    
+    if (modalNextBtn) {
+        modalNextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navigateModal(1);
+        });
+    }
+    
+    // Свайпы в модальном окне
+    const modalBody = document.querySelector('#imageModal .modal-body');
+    if (modalBody) {
+        let touchStartX = 0;
+        modalBody.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        
+        modalBody.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50 && currentModalImages.length > 1) {
+                if (diff > 0) {
+                    navigateModal(1);
+                } else {
+                    navigateModal(-1);
+                }
+            }
+        }, { passive: true });
+    }
+    
+    // Клавиатура
+    document.addEventListener('keydown', function(e) {
+        if (modalElement.classList.contains('show')) {
+            if (e.key === 'ArrowLeft') navigateModal(-1);
+            if (e.key === 'ArrowRight') navigateModal(1);
+            if (e.key === 'Escape') modal.hide();
+        }
+    });
+});
+
+// ===== ФУНКЦИИ ШАРИНГА =====
+function shareWork(button) {
+    const portfolioCard = button.closest('.portfolio-card');
+    const title = portfolioCard.querySelector('.portfolio-title').textContent;
+    const currentUrl = window.location.href;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: 'Посмотрите эту работу в моем портфолио!',
+            url: currentUrl
+        }).catch(err => console.log('Ошибка шаринга:', err));
+    } else {
+        openShareModal(title, currentUrl);
+    }
+}
+
+function openShareModal(title, url) {
+    let shareModal = document.getElementById('shareModal');
+    
+    if (!shareModal) {
+        shareModal = document.createElement('div');
+        shareModal.id = 'shareModal';
+        shareModal.className = 'share-modal';
+        shareModal.innerHTML = `
+            <div class="share-modal-content">
+                <div class="share-modal-header">
+                    <h4><i class="fas fa-share-alt"></i> Поделиться</h4>
+                    <button class="share-modal-close">&times;</button>
+                </div>
+                <div class="share-modal-body">
+                    <div class="share-buttons">
+                        <button onclick="shareToVK()" class="share-btn-vk">
+                            <i class="fab fa-vk"></i> VK
+                        </button>
+                        <button onclick="shareToTelegram()" class="share-btn-telegram">
+                            <i class="fab fa-telegram"></i> Telegram
+                        </button>
+                        <button onclick="shareToWhatsApp()" class="share-btn-whatsapp">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button onclick="copyToClipboard()" class="share-btn-copy">
+                            <i class="fas fa-link"></i> Копировать
+                        </button>
+                    </div>
+                    <div class="share-link-container">
+                        <input type="text" id="shareLinkInput" value="${url}" readonly>
+                        <button onclick="copyToClipboard()" class="copy-link-btn">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(shareModal);
+        
+        const closeBtn = shareModal.querySelector('.share-modal-close');
+        closeBtn.addEventListener('click', () => shareModal.classList.remove('active'));
+        shareModal.addEventListener('click', (e) => {
+            if (e.target === shareModal) shareModal.classList.remove('active');
+        });
+    }
+    
+    shareModal.classList.add('active');
+    window.currentShareUrl = url;
+}
+
+function shareToVK() {
+    const url = encodeURIComponent(window.currentShareUrl || window.location.href);
+    window.open(`https://vk.com/share.php?url=${url}`, '_blank', 'width=600,height=400');
+    closeShareModal();
+}
+
+function shareToTelegram() {
+    const url = encodeURIComponent(window.currentShareUrl || window.location.href);
+    window.open(`https://t.me/share/url?url=${url}`, '_blank', 'width=600,height=400');
+    closeShareModal();
+}
+
+function shareToWhatsApp() {
+    const url = encodeURIComponent(window.currentShareUrl || window.location.href);
+    window.open(`https://wa.me/?text=${url}`, '_blank', 'width=600,height=400');
+    closeShareModal();
+}
+
+function copyToClipboard() {
+    const input = document.getElementById('shareLinkInput');
+    if (input) {
+        input.select();
+        document.execCommand('copy');
+        showNotification('Ссылка скопирована! 📋');
+        closeShareModal();
+    }
+}
+
+function closeShareModal() {
+    const modal = document.getElementById('shareModal');
+    if (modal) modal.classList.remove('active');
+}
+
+function showNotification(message) {
+    let notification = document.getElementById('shareNotification');
+    if (!notification) {
+        notification = document.createElement('div');
+        notification.id = 'shareNotification';
+        notification.className = 'share-notification';
+        document.body.appendChild(notification);
+    }
+    notification.textContent = message;
+    notification.classList.add('show');
+    setTimeout(() => notification.classList.remove('show'), 2000);
+}
+</script>
+{% endblock content %}

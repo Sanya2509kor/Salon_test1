@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Мои отзывы | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="my-reviews-page">
+    <div class="container">
+        <div class="page-header text-center">
+            <div class="page-icon">
+                <i class="fas fa-comments"></i>
+            </div>
+            <h1 class="page-title">Мои отзывы</h1>
+            <p class="page-subtitle">Все ваши отзывы в одном месте</p>
+        </div>
+
+        {% if not my_reviews %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-comment-slash"></i>
+                </div>
+                <h3>Отзывов пока нет</h3>
+                <p>Вы еще не оставляли отзывов. Поделитесь вашим опытом!</p>
+                <a href="{% url 'reviews:add_review' %}" class="btn-primary-custom">
+                    <i class="fas fa-plus"></i>
+                    Оставить первый отзыв
+                </a>
+            </div>
+        {% else %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+                {% for review in my_reviews %}
+                <div class="col">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">
+                                {% if review.user.image %}
+                                    <img src="{{ review.user.image.url }}" class="review-avatar-img" 
+                                         alt="{{ review.user.username }}" loading="lazy">
+                                {% else %}
+                                    <div class="review-avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="review-user-info">
+                                <h3 class="review-username">{{ review.user.first_name|default:review.user.username }}</h3>
+                                <div class="review-rating">
+                                    {% for i in "12345"|make_list %}
+                                        <i class="fas fa-star{% if forloop.counter > review.stars %}-o{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="review-meta text-end">
+                                <span class="review-date d-block text-muted small">{{ review.created_at|date:"d.m.Y" }}</span>
+                                {% if current_date < review.expiry_date %}
+                                <span class="edit-badge badge bg-success mt-1">Можно редактировать</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="review-content">
+                            {% if review.comment|length > 150 %}
+                                <p class="review-text">{{ review.comment|truncatechars:150 }}</p>
+                                <button class="btn-read-more" data-bs-toggle="modal" data-bs-target="#reviewModal{{ review.id }}">
+                                    Читать полностью
+                                </button>
+                            {% else %}
+                                <p class="review-text">{{ review.comment|linebreaksbr }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="review-actions d-flex gap-2">
+                            {% if current_date < review.expiry_date %}
+                            <a href="{% url 'reviews:edit_review' review.id %}" class="btn btn-primary btn-sm rounded-pill">
+                                <i class="fas fa-edit me-1"></i>
+                                Редактировать
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Модальное окно для полного отзыва -->
+                <div class="modal fade" id="reviewModal{{ review.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if review.user.image %}
+                                        <img src="{{ review.user.image.url }}" class="modal-avatar" alt="{{ review.user.username }}">
+                                    {% else %}
+                                        <div class="modal-avatar-placeholder">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h5 class="mb-0">{{ review.user.first_name|default:review.user.username }}</h5>
+                                        <div class="modal-rating">
+                                            {% for i in "12345"|make_list %}
+                                                <i class="fas fa-star{% if forloop.counter > review.stars %}-o{% endif %}"></i>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="modal-review-text">{{ review.comment|linebreaksbr }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <small class="text-muted me-auto">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                                <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Закрыть</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Статистика -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ average_rating|default:"5.0"|floatformat:1 }}</span>
+                        <span class="stat-label">Средняя оценка</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-comment"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ my_reviews|length }}</span>
+                        <span class="stat-label">Всего отзывов</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Анимация при скролле
+    const cards = document.querySelectorAll('.review-card, .stat-card');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '30px' });
+        
+        cards.forEach(card => {
+            card.classList.add('animate-on-scroll');
+            observer.observe(card);
+        });
+    }
+});
+</script>
+{% endblock content %}

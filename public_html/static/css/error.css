@@ -1,0 +1,111 @@
+/* static/css/error.css - Стили для страниц ошибок */
+.error-page {
+    min-height: calc(100vh - 300px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    background: linear-gradient(180deg, #fff9f8 0%, #ffffff 100%);
+}
+
+.error-code {
+    font-size: 8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+    margin-bottom: 1rem;
+    text-shadow: 0 5px 15px rgba(196, 69, 105, 0.2);
+}
+
+.error-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.error-text {
+    font-size: 1rem;
+    color: #6c757d;
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+}
+
+.error-icon {
+    font-size: 5rem;
+    color: #c44569;
+    margin-bottom: 1rem;
+}
+
+.error-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.error-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    border-radius: 44px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.error-btn-primary {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    color: white;
+}
+
+.error-btn-secondary {
+    background: white;
+    color: #c44569;
+    border: 2px solid #c44569;
+}
+
+.error-btn-primary:active,
+.error-btn-secondary:active {
+    transform: scale(0.96);
+}
+
+@media (min-width: 768px) {
+    .error-code {
+        font-size: 10rem;
+    }
+    
+    .error-title {
+        font-size: 2.2rem;
+    }
+    
+    .error-btn-primary:hover,
+    .error-btn-secondary:hover {
+        transform: translateY(-2px);
+    }
+}
+
+@media (max-width: 480px) {
+    .error-code {
+        font-size: 6rem;
+    }
+    
+    .error-title {
+        font-size: 1.5rem;
+    }
+    
+    .error-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .error-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

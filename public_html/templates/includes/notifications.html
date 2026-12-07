@@ -1,0 +1,190 @@
+{% load static %}
+
+<!-- Подключение CSS уведомлений -->
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+
+<!-- Контейнер для уведомлений -->
+<div class="notification-container" id="notificationContainer">
+    <!-- Django Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert-notification alert-{{ message.tags }} alert-dismissible" role="alert">
+            <div class="notification-content">
+                <div class="notification-icon">
+                    {% if message.tags == 'success' %}
+                        <i class="fas fa-check-circle"></i>
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        <i class="fas fa-exclamation-circle"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                    {% else %}
+                        <i class="fas fa-info-circle"></i>
+                    {% endif %}
+                </div>
+                <div class="notification-message">{{ message }}</div>
+                <button type="button" class="btn-close" aria-label="Закрыть">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="alert-progress"></div>
+        </div>
+        {% endfor %}
+    {% endif %}
+    
+    <!-- Form non-field errors -->
+    {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+        <div class="alert-notification alert-danger alert-dismissible" role="alert">
+            <div class="notification-content">
+                <div class="notification-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="notification-message">{{ error }}</div>
+                <button type="button" class="btn-close" aria-label="Закрыть">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="alert-progress"></div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('notificationContainer');
+    if (!container) return;
+    
+    const notifications = container.querySelectorAll('.alert-notification');
+    
+    notifications.forEach(notification => {
+        // Автоматическое скрытие через 5 секунд
+        let timeout = setTimeout(() => {
+            hideNotification(notification);
+        }, 5000);
+        
+        // Кнопка закрытия
+        const closeBtn = notification.querySelector('.btn-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                clearTimeout(timeout);
+                hideNotification(notification);
+            });
+        }
+        
+        // Пауза при наведении
+        notification.addEventListener('mouseenter', () => {
+            clearTimeout(timeout);
+            const progress = notification.querySelector('.alert-progress');
+            if (progress) {
+                progress.style.animationPlayState = 'paused';
+            }
+        });
+        
+        notification.addEventListener('mouseleave', () => {
+            timeout = setTimeout(() => {
+                hideNotification(notification);
+            }, 2000);
+            const progress = notification.querySelector('.alert-progress');
+            if (progress) {
+                progress.style.animationPlayState = 'running';
+            }
+        });
+        
+        // Клик по уведомлению не закрывает
+        notification.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    });
+    
+    function hideNotification(notification) {
+        notification.classList.add('hide');
+        setTimeout(() => {
+            notification.remove();
+            
+            // Если уведомлений больше нет, скрываем контейнер
+            if (container.children.length === 0) {
+                container.style.display = 'none';
+            }
+        }, 400);
+    }
+});
+
+// Функция для показа уведомлений из JavaScript
+function showNotification(message, type = 'success', duration = 5000) {
+    const container = document.getElementById('notificationContainer');
+    if (!container) {
+        // Создаём контейнер, если его нет
+        const newContainer = document.createElement('div');
+        newContainer.id = 'notificationContainer';
+        newContainer.className = 'notification-container';
+        document.body.appendChild(newContainer);
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = `alert-notification alert-${type} alert-dismissible`;
+    
+    let icon = 'fa-info-circle';
+    if (type === 'success') icon = 'fa-check-circle';
+    else if (type === 'error' || type === 'danger') icon = 'fa-exclamation-circle';
+    else if (type === 'warning') icon = 'fa-exclamation-triangle';
+    
+    notification.innerHTML = `
+        <div class="notification-content">
+            <div class="notification-icon">
+                <i class="fas ${icon}"></i>
+            </div>
+            <div class="notification-message">${message}</div>
+            <button type="button" class="btn-close" aria-label="Закрыть">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="alert-progress" style="animation-duration: ${duration / 1000}s;"></div>
+    `;
+    
+    container.style.display = 'flex';
+    container.appendChild(notification);
+    
+    // Автоматическое скрытие
+    let timeout = setTimeout(() => {
+        hideNotification(notification);
+    }, duration);
+    
+    // Кнопка закрытия
+    const closeBtn = notification.querySelector('.btn-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            clearTimeout(timeout);
+            hideNotification(notification);
+        });
+    }
+    
+    // Пауза при наведении
+    notification.addEventListener('mouseenter', () => {
+        clearTimeout(timeout);
+        const progress = notification.querySelector('.alert-progress');
+        if (progress) progress.style.animationPlayState = 'paused';
+    });
+    
+    notification.addEventListener('mouseleave', () => {
+        timeout = setTimeout(() => {
+            hideNotification(notification);
+        }, 2000);
+        const progress = notification.querySelector('.alert-progress');
+        if (progress) progress.style.animationPlayState = 'running';
+    });
+    
+    function hideNotification(notification) {
+        notification.classList.add('hide');
+        setTimeout(() => {
+            notification.remove();
+            if (container.children.length === 0) {
+                container.style.display = 'none';
+            }
+        }, 400);
+    }
+}
+
+// Доступ к функции глобально
+window.showNotification = showNotification;
+</script>

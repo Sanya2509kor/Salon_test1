@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Мои записи | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+    <div class="container">
+        <div class="orders-header">
+            <div class="orders-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h1 class="orders-title">Мои записи</h1>
+            <p class="orders-subtitle">Все ваши записи на услуги в одном месте</p>
+        </div>
+
+        <div class="orders-content">
+            {% if orders %}
+                <div class="orders-grid">
+                    {% for order in orders %}
+                    <div class="order-card {% if order.is_today %}today{% elif order.is_upcoming %}upcoming{% else %}past{% endif %}">
+                        <div class="order-status">
+                            {% if order.date.date == today %}
+                                <span class="status-badge today">
+                                    <i class="fas fa-calendar-day"></i> Сегодня
+                                </span>
+                            {% elif order.date.date > today %}
+                                <span class="status-badge upcoming">
+                                    <i class="fas fa-clock"></i> Предстоит
+                                </span>
+                            {% else %}
+                                <span class="status-badge past">
+                                    <i class="fas fa-check-circle"></i> Прошла
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="order-body">
+                            <h3 class="order-name">{{ order.name }}</h3>
+                            
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-phone-alt"></i>
+                                    <span>{{ order.phone }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-cut"></i>
+                                    <span>{{ order.product.name }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>{{ order.date.date|date:"d E Y" }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>{{ order.time.time|time:"H:i" }}</span>
+                                </div>
+                                
+                                {% if order.comment %}
+                                <div class="detail-item comment">
+                                    <i class="fas fa-comment"></i>
+                                    <span>{{ order.comment|truncatechars:60 }}</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if order.colors.all %}
+                                <div class="detail-item colors">
+                                    <i class="fas fa-palette"></i>
+                                    <div class="color-list">
+                                        {% for color in order.colors.all %}
+                                            {% if color.image %}
+                                                <img src="{{ color.image.url }}" 
+                                                     alt="{{ color.name }}" 
+                                                     class="color-thumb"
+                                                     title="{{ color.name }}">
+                                            {% else %}
+                                                <span class="color-name-badge">{{ color.name }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if order.is_today or order.is_upcoming %}
+                        <div class="order-actions">
+                            <button class="btn-cancel" onclick="cancelOrder({{ order.id }})">
+                                <i class="fas fa-times"></i>
+                                Отменить
+                            </button>
+                            <button class="btn-reschedule" onclick="rescheduleOrder({{ order.id }})">
+                                <i class="fas fa-calendar-alt"></i>
+                                Перенести
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                <div class="pagination-wrapper">
+                    {% include "pagination.html" %}
+                </div>
+                {% endif %}
+                
+            {% else %}
+                <div class="empty-orders">
+                    <div class="empty-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <h3>У вас пока нет записей</h3>
+                    <p>Запишитесь на первую услугу и начните свой путь к красоте</p>
+                    <a href="{% url 'main:index' %}" class="btn-book">
+                        <i class="fas fa-spa"></i>
+                        Выбрать услугу
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function cancelOrder(orderId) {
+    if (confirm('Вы уверены, что хотите отменить эту запись?')) {
+        showNotification('Для отмены записи, пожалуйста, свяжитесь с мастером по телефону или в Telegram', 'info');
+        setTimeout(() => {
+            window.location.href = "{% url 'about:contacts' %}";
+        }, 1500);
+    }
+}
+
+function rescheduleOrder(orderId) {
+    showNotification('Для переноса записи, пожалуйста, свяжитесь с мастером', 'info');
+    setTimeout(() => {
+        window.location.href = "{% url 'about:contacts' %}";
+    }, 1500);
+}
+
+function showNotification(message, type) {
+    // Удаляем существующее уведомление, если есть
+    const existingNotification = document.querySelector('.notification-toast');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = `notification-toast ${type}`;
+    notification.innerHTML = `
+        <div class="toast-content">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'info' ? 'fa-info-circle' : 'fa-exclamation-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+</script>
+{% endblock content %}

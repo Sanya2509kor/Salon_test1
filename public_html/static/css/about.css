@@ -1,0 +1,483 @@
+/* static/css/about.css - Стили для страницы "О нас" */
+.about-section {
+    background: linear-gradient(180deg, #fff9f8 0%, #ffffff 100%);
+    overflow-x: hidden;
+}
+
+/* ===== HERO СЕКЦИЯ ===== */
+.about-hero {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    color: white;
+    padding: 3rem 0 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.about-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 80%;
+    height: 150%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+}
+
+.hero-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+/* Статистика */
+.hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 1rem;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.stat-item:active {
+    transform: scale(0.96);
+}
+
+.stat-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+
+/* Волна */
+.hero-wave {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    line-height: 0;
+}
+
+.hero-wave svg {
+    width: 100%;
+    height: auto;
+}
+
+/* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+.about-content {
+    padding: 3rem 0;
+}
+
+.about-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Изображение */
+.about-image-wrapper {
+    position: relative;
+}
+
+.about-image {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+.main-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+}
+
+.image-experience {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    background: white;
+    padding: 0.75rem 1rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    min-width: 100px;
+}
+
+.exp-years {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #c44569;
+    line-height: 1;
+}
+
+.exp-text {
+    font-size: 0.7rem;
+    color: #6c757d;
+}
+
+/* Текстовая часть */
+.about-text {
+    padding: 0 0.5rem;
+}
+
+.section-header {
+    margin-bottom: 1.5rem;
+}
+
+.section-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(196, 69, 105, 0.1) 0%, rgba(243, 166, 131, 0.1) 100%);
+    color: #c44569;
+    padding: 0.3rem 0.8rem;
+    border-radius: 40px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+}
+
+.section-divider {
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(90deg, #c44569 0%, #f3a683 100%);
+    border-radius: 3px;
+}
+
+.about-description {
+    margin-bottom: 1.5rem;
+}
+
+.about-description p {
+    color: #495057;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+/* Преимущества */
+.features-list {
+    margin-bottom: 1.5rem;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.feature-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, rgba(196, 69, 105, 0.1) 0%, rgba(243, 166, 131, 0.1) 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.feature-icon i {
+    color: #c44569;
+    font-size: 1rem;
+}
+
+.feature-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+/* Подпись */
+.about-signature {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.signature-img {
+    max-width: 120px;
+    height: auto;
+    margin-bottom: 0.5rem;
+    opacity: 0.7;
+}
+
+.about-signature p {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-bottom: 0.25rem;
+}
+
+.about-signature strong {
+    font-size: 0.9rem;
+    color: #c44569;
+}
+
+/* ===== CTA СЕКЦИЯ ===== */
+.about-cta {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    padding: 3rem 1rem;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.cta-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.cta-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.5rem;
+}
+
+.cta-text {
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.cta-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.cta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 44px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+
+.cta-btn:active {
+    transform: scale(0.97);
+}
+
+.primary-btn {
+    background: white;
+    color: #c44569;
+}
+
+.secondary-btn {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+/* ===== АНИМАЦИИ ===== */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.5s ease;
+}
+
+.animate-on-scroll.animate-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== ПЛАНШЕТЫ (от 768px) ===== */
+@media (min-width: 768px) {
+    .hero-title {
+        font-size: 3rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+    }
+    
+    .hero-stats {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+    
+    .stat-item {
+        padding: 1.25rem 0.5rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .about-grid {
+        flex-direction: row;
+        gap: 3rem;
+    }
+    
+    .about-image-wrapper {
+        flex: 1;
+    }
+    
+    .about-text {
+        flex: 1;
+        padding: 0;
+    }
+    
+    .section-title {
+        font-size: 2.2rem;
+    }
+    
+    .cta-buttons {
+        flex-direction: row;
+        justify-content: center;
+        gap: 1rem;
+    }
+    
+    .cta-title {
+        font-size: 2rem;
+    }
+    
+    .cta-btn {
+        min-width: 220px;
+    }
+    
+    .primary-btn:hover, .secondary-btn:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* ===== ДЕСКТОП (от 1024px) ===== */
+@media (min-width: 1024px) {
+    .about-hero {
+        padding: 4rem 0 6rem;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+    }
+    
+    .stat-number {
+        font-size: 2.2rem;
+    }
+    
+    .about-content {
+        padding: 4rem 0;
+    }
+    
+    .about-grid {
+        gap: 4rem;
+    }
+    
+    .section-title {
+        font-size: 2.5rem;
+    }
+    
+    .about-description p {
+        font-size: 1rem;
+    }
+    
+    .feature-title {
+        font-size: 1rem;
+    }
+}
+
+/* ===== МАЛЕНЬКИЕ ТЕЛЕФОНЫ (до 380px) ===== */
+@media (max-width: 380px) {
+    .hero-title {
+        font-size: 1.8rem;
+    }
+    
+    .hero-stats {
+        gap: 0.75rem;
+    }
+    
+    .stat-item {
+        padding: 0.75rem;
+    }
+    
+    .stat-number {
+        font-size: 1.4rem;
+    }
+    
+    .stat-label {
+        font-size: 0.65rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+    }
+    
+    .cta-title {
+        font-size: 1.3rem;
+    }
+}
+
+/* Уменьшенная анимация */
+@media (prefers-reduced-motion: reduce) {
+    .animate-on-scroll {
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+    
+    .stat-item:active,
+    .cta-btn:active {
+        transform: none;
+    }
+}

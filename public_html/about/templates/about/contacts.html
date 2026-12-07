@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/contacts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="contacts-section">
+    <!-- Hero секция -->
+    <div class="contacts-hero">
+        <div class="container">
+            <div class="hero-content">
+                <span class="hero-badge">Связь с нами</span>
+                <h1 class="hero-title">{{ title }}</h1>
+                <p class="hero-subtitle">Я всегда на связи и готова ответить на ваши вопросы</p>
+                <div class="hero-decoration">
+                    <div class="decoration-item"></div>
+                    <div class="decoration-item"></div>
+                    <div class="decoration-item"></div>
+                    <div class="decoration-item"></div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-wave">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+                <path fill="#fff9f8" fill-opacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="contacts-content">
+            <!-- Контактная информация -->
+            <div class="contacts-grid">
+                <div class="contacts-info">
+                    <div class="info-card">
+                        <div class="info-header">
+                            <span class="info-badge">Контакты</span>
+                            <h2 class="info-title">Как со мной<br>связаться?</h2>
+                            <p class="info-subtitle">Выберите удобный способ</p>
+                        </div>
+
+                        <div class="contact-items">
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h4 class="contact-label">Адрес студии</h4>
+                                    <p class="contact-value">{{ address|default:"г. Сосновоборск, ул. Мира, д. 15" }}</p>
+                                    <span class="contact-hint">вход со стороны парка</span>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-phone-alt"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h4 class="contact-label">Телефон</h4>
+                                    <p class="contact-value">
+                                        <a href="tel:{{ phone }}" class="contact-link phone-link">{{ phone }}</a>
+                                    </p>
+                                    <span class="contact-hint">Работаю с 10:00 до 20:00</span>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h4 class="contact-label">Email</h4>
+                                    <p class="contact-value">
+                                        <a href="mailto:{{ mail }}" class="contact-link email-link">{{ mail }}</a>
+                                    </p>
+                                    <span class="contact-hint">Отвечаю в течение нескольких часов</span>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <h4 class="contact-label">Часы работы</h4>
+                                    <p class="contact-value">Ежедневно: 10:00 — 20:00</p>
+                                    <span class="contact-hint">Воскресенье: 11:00 — 18:00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="social-links">
+                            <h4 class="social-title">Следите за мной в соцсетях</h4>
+                            <div class="social-buttons">
+                                <a href="https://instagram.com/beautystudio" target="_blank" class="social-btn instagram" aria-label="Instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="https://vk.com/beautystudio" target="_blank" class="social-btn vk" aria-label="ВКонтакте">
+                                    <i class="fab fa-vk"></i>
+                                </a>
+                                <a href="https://t.me/beautystudio" target="_blank" class="social-btn telegram" aria-label="Telegram">
+                                    <i class="fab fa-telegram"></i>
+                                </a>
+                                <a href="https://wa.me/79999999999" target="_blank" class="social-btn whatsapp" aria-label="WhatsApp">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA секция -->
+    <div class="contacts-cta">
+        <div class="container">
+            <div class="cta-content">
+                <div class="cta-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h2 class="cta-title">Запишитесь прямо сейчас</h2>
+                <!-- <p class="cta-text">Оставьте заявку, и я подберу удобное время для визита</p> -->
+                <a href="{% url 'order:appointment' %}" class="cta-button">
+                    <i class="fas fa-calendar-alt"></i>
+                    Онлайн-запись
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Параллакс эффект для hero
+    const hero = document.querySelector('.contacts-hero');
+    if (hero) {
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            hero.style.backgroundPositionY = `${scrolled * 0.3}px`;
+        });
+    }
+    // Анимация при скролле
+    const animateElements = document.querySelectorAll('.info-card, .form-card, .contact-item, .social-buttons');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('animate-in');
+                    }, index * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '30px' });
+        
+        animateElements.forEach(el => {
+            el.classList.add('animate-on-scroll');
+            observer.observe(el);
+        });
+    } else {
+        animateElements.forEach(el => {
+            el.classList.add('animate-in');
+        });
+    }
+});
+</script>
+{% endblock content %}

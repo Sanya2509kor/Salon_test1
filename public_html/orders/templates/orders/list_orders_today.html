@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Записи на сегодня | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orders-page today-orders">
+    <div class="container">
+        <div class="orders-header">
+            <div class="orders-icon today-icon">
+                <i class="fas fa-sun"></i>
+            </div>
+            <h1 class="orders-title">Записи на сегодня</h1>
+            <p class="orders-subtitle">{{ current_date|date:"d E Y" }} • План работы на день</p>
+        </div>
+
+        <div class="orders-content">
+            {% if orders %}
+                <div class="today-stats stat-card">
+                    <!-- <div class="stat-card"> -->
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ orders|length }}</span>
+                            <span class="stat-label">всего записей</span>
+                        </div>
+                    <!-- </div> -->
+                    <!-- <div class="stat-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalHours">0</span>
+                            <span class="stat-label">часов работы</span>
+                        </div>
+                    </div> -->
+                </div>
+            
+                <div class="timeline-orders">
+                    {% for order in orders %}
+                    <div class="timeline-item">
+                        <div class="timeline-time">
+                            <span class="time-badge">{{ order.time.time|time:"H:i" }}</span>
+                        </div>
+                        <div class="timeline-card">
+                            <div class="card-header">
+                                <h3 class="client-name">{{ order.name }}</h3>
+                                <span class="service-duration">{{ order.product.make_time|default:"1 ч" }}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="info-row">
+                                    <i class="fas fa-phone-alt"></i>
+                                    <a href="tel:{{ order.phone }}">{{ order.phone }}</a>
+                                </div>
+                                <div class="info-row">
+                                    <i class="fas fa-cut"></i>
+                                    <span class="service-name">{{ order.product.name }}</span>
+                                </div>
+                                
+                                {% if order.colors.all %}
+                                <div class="info-row">
+                                    <i class="fas fa-palette"></i>
+                                    <div class="color-list">
+                                        {% for color in order.colors.all %}
+                                            {% if color.image %}
+                                                <img src="{{ color.image.url }}" 
+                                                     alt="{{ color.name }}" 
+                                                     class="color-thumb"
+                                                     title="{{ color.name }}">
+                                            {% else %}
+                                                <span class="color-name-badge">{{ color.name }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if order.comment %}
+                                <div class="info-row comment">
+                                    <i class="fas fa-comment"></i>
+                                    <span>{{ order.comment }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-complete" onclick="markCompleted({{ order.id }})">
+                                    <i class="fas fa-check"></i>
+                                    Выполнено
+                                </button>
+                                <button class="btn-contact" onclick="contactClient('{{ order.phone }}')">
+                                    <i class="fas fa-envelope"></i>
+                                    Связаться
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                <div class="pagination-wrapper">
+                    {% include "pagination.html" %}
+                </div>
+                {% endif %}
+                
+            {% else %}
+                <div class="empty-orders">
+                    <div class="empty-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3>На сегодня записей нет</h3>
+                    <p>Отличный день для отдыха или планирования будущих записей</p>
+                    <button class="btn-refresh" onclick="location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                        Обновить
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Подсчёт общего количества часов
+document.addEventListener('DOMContentLoaded', function() {
+    const durationElements = document.querySelectorAll('.service-duration');
+    let totalMinutes = 0;
+    
+    durationElements.forEach(el => {
+        let duration = el.textContent.trim();
+        let hours = parseInt(duration.match(/(\d+)/)?.[0] || 1);
+        totalMinutes += hours * 60;
+    });
+    
+    const totalHoursSpan = document.getElementById('totalHours');
+    if (totalHoursSpan) {
+        totalHoursSpan.textContent = Math.ceil(totalMinutes / 60);
+    }
+});
+
+function markCompleted(orderId) {
+    if (confirm('Отметить запись как выполненную?')) {
+        showNotification('Функция в разработке. Статус будет обновлён позже.', 'info');
+    }
+}
+
+function contactClient(phone) {
+    window.location.href = 'tel:' + phone;
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification-toast ${type}`;
+    notification.innerHTML = `
+        <div class="toast-content">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+}
+</script>
+{% endblock content %}

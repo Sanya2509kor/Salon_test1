@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Запись на услугу | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/appointment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="appointment-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <!-- Карточка записи -->
+                <div class="appointment-card">
+                    <div class="appointment-header text-center">
+                        <div class="header-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h1 class="appointment-title">Запись на услугу</h1>
+                        <p class="appointment-subtitle">Выберите удобное время и дату</p>
+                    </div>
+
+                    <form method="post" id="appointmentForm" class="appointment-form" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Услуга -->
+                        <div class="form-group">
+                            <label for="id_product" class="form-label">
+                                <i class="fas fa-spa"></i>
+                                <span>Выберите услугу</span>
+                            </label>
+                            <div class="input-wrapper">
+                                {{ form.product }}
+                                <i class="fas fa-chevron-down input-icon select-icon"></i>
+                            </div>
+                            <div class="error-message" id="productError"></div>
+                            {% if form.product.errors %}
+                                <div class="invalid-feedback d-block">{{ form.product.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Дата -->
+                        <div class="form-group">
+                            <label for="id_date" class="form-label">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Выберите дату</span>
+                            </label>
+                            <div class="input-wrapper">
+                                {{ form.date }}
+                                <i class="fas fa-calendar input-icon"></i>
+                            </div>
+                            <div class="error-message" id="dateError"></div>
+                            {% if form.date.errors %}
+                                <div class="invalid-feedback d-block">{{ form.date.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Время -->
+                        <div class="form-group">
+                            <label for="id_time" class="form-label">
+                                <i class="fas fa-clock"></i>
+                                <span>Выберите время</span>
+                            </label>
+                            <div class="input-wrapper">
+                                {{ form.time }}
+                                <i class="fas fa-clock input-icon"></i>
+                            </div>
+                            <div class="error-message" id="timeError"></div>
+                            {% if form.time.errors %}
+                                <div class="invalid-feedback d-block">{{ form.time.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Имя -->
+                        <div class="form-group">
+                            <label for="id_name" class="form-label">
+                                <i class="fas fa-user"></i>
+                                <span>Ваше имя</span>
+                            </label>
+                            <div class="input-wrapper">
+                                {{ form.name }}
+                                <i class="fas fa-user input-icon"></i>
+                            </div>
+                            <div class="error-message" id="nameError"></div>
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Телефон -->
+                        <div class="form-group">
+                            <label for="id_phone" class="form-label">
+                                <i class="fas fa-phone-alt"></i>
+                                <span>Номер телефона</span>
+                            </label>
+                            <div class="input-wrapper">
+                                {{ form.phone }}
+                                <i class="fas fa-phone input-icon"></i>
+                            </div>
+                            <div class="error-message" id="phoneError"></div>
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                На этот номер придет подтверждение записи
+                            </div>
+                            {% if form.phone.errors %}
+                                <div class="invalid-feedback d-block">{{ form.phone.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Цвета (если есть) -->
+                        {% if form.colors.field.queryset %}
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-palette"></i>
+                                <span>Выберите цвета/материалы</span>
+                            </label>
+                            <div class="color-options" id="colorOptions">
+                                {% for color in form.colors.field.queryset %}
+                                <label class="color-option">
+                                    <input type="checkbox" name="colors" value="{{ color.id }}" 
+                                           class="color-checkbox"
+                                           {% if color.id in form.colors.value %}checked{% endif %}>
+                                    {% if color.image %}
+                                        <img src="{{ color.image.url }}" alt="{{ color.name }}" 
+                                             class="color-image" loading="lazy">
+                                        <span class="color-tooltip">{{ color.name }}</span>
+                                    {% else %}
+                                        <span class="color-name">{{ color.name }}</span>
+                                    {% endif %}
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <div class="form-hint">
+                                <i class="fas fa-check-circle"></i>
+                                Можно выбрать несколько вариантов
+                            </div>
+                            {% if form.colors.errors %}
+                                <div class="invalid-feedback d-block">{{ form.colors.errors }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Комментарий -->
+                        <div class="form-group">
+                            <label for="id_comment" class="form-label">
+                                <i class="fas fa-comment"></i>
+                                <span>Комментарий (необязательно)</span>
+                            </label>
+                            <div class="input-wrapper">
+                                {{ form.comment }}
+                                <i class="fas fa-edit input-icon comment-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Кнопка отправки -->
+                        <div class="form-actions">
+                            {% if make_appoint %}
+                                <button type="submit" class="btn-appointment" id="submitBtn">
+                                    <span class="btn-text">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Записаться
+                                    </span>
+                                    <span class="btn-loading" style="display: none;">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        Отправка...
+                                    </span>
+                                </button>
+                            {% else %}
+                                <button type="button" class="btn-appointment btn-disabled" disabled>
+                                    <i class="fas fa-clock"></i>
+                                    Запись временно недоступна
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    <!-- Дополнительная информация -->
+                    <div class="appointment-info">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-icon-wrapper">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <h5>Быстрое подтверждение</h5>
+                                <p>В течение 30 минут</p>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon-wrapper">
+                                    <i class="fas fa-undo-alt"></i>
+                                </div>
+                                <h5>Бесплатная отмена</h5>
+                                <p>За 2 дня до записи</p>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon-wrapper">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h5>Безопасность</h5>
+                                <p>Ваши данные защищены</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомление -->
+<div id="notificationToast" class="notification-toast" style="display: none;">
+    <div class="toast-content">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+</div>
+
+
+<script src="{% static 'deps/js/jquery/jquery-3.7.0.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+    // Если услуга не выбрана, показываем подсказку в поле даты
+    if (!$("#id_product").val()) {
+        $("#id_date").html('<option value="">Сначала выберите услугу</option>');
+        $("#id_time").html('<option value="">---</option>');
+    }
+    // При изменении услуги - обновляем список дат
+    $("#id_product").on('change', function() {
+        const productId = $(this).val();
+        const dateSelect = $("#id_date");
+        const timeSelect = $("#id_time");
+        
+        console.log("Product changed to:", productId);
+        
+        if (productId) {
+            dateSelect.html('<option value="">Загрузка дат...</option>');
+            timeSelect.html('<option value="">Сначала выберите дату</option>');
+            
+            $.ajax({
+                url: "{% url 'order:ajax_load_dates' %}",
+                type: "GET",
+                data: { 'product': productId },
+                success: function(response) {
+                    console.log("Dates response:", response);
+                    
+                    if (response.dates && response.dates.length > 0) {
+                        let options = '<option value="">Выберите дату</option>';
+                        response.dates.forEach(function(date) {
+                            options += `<option value="${date.id}">${date.date}</option>`;
+                        });
+                        dateSelect.html(options);
+                    } else {
+                        dateSelect.html('<option value="">Нет доступных дат для этой услуги</option>');
+                        if (response.error) {
+                            console.error("Server error:", response.error);
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error loading dates:", error);
+                    console.error("Status:", status);
+                    console.error("Response:", xhr.responseText);
+                    dateSelect.html('<option value="">Ошибка загрузки дат</option>');
+                }
+            });
+        } else {
+            dateSelect.html('<option value="">Сначала выберите услугу</option>');
+            timeSelect.html('<option value="">---</option>');
+        }
+    });
+    
+    // При изменении даты - загружаем время
+    $("#id_date").on('change', function() {
+        const dateId = $(this).val();
+        const productId = $("#id_product").val();
+        const timeSelect = $("#id_time");
+        
+        if (dateId && productId) {
+            timeSelect.html('<option value="">Загрузка...</option>');
+            
+            $.ajax({
+                url: "{% url 'order:ajax_load_times' %}",
+                type: "GET",
+                data: { 
+                    'date': dateId,
+                    'product': productId
+                },
+                success: function(data) {
+                    timeSelect.html(data);
+                    if ($('option', timeSelect).length <= 1) {
+                        timeSelect.html('<option value="">Нет свободного времени</option>');
+                    }
+                },
+                error: function() {
+                    timeSelect.html('<option value="">Ошибка загрузки</option>');
+                }
+            });
+        }
+    });
+    
+    // Если услуга уже выбрана из URL
+    const initialProduct = $("#id_product").val();
+    if (initialProduct) {
+        $("#id_product").trigger('change');
+    }
+    
+    // Маска для телефона
+    $('#id_phone').on('input', function(e) {
+        let value = e.target.value.replace(/[^\d+]/g, '');
+        if (!value.startsWith('+7') && !value.startsWith('7') && !value.startsWith('8')) {
+            value = '+7';
+        }
+        let formatted = value.replace(/^(\+?7|8)(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/, function(match, p1, p2, p3, p4, p5) {
+            let result = '+7';
+            if (p2) result += p2;
+            if (p3) result += p3;
+            if (p4) result += p4;
+            if (p5) result += p5;
+            return result;
+        });
+        e.target.value = formatted;
+    });
+});
+</script>
+{% endblock content %}

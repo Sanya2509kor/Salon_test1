@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}О нас | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="about-section">
+    <!-- Hero секция -->
+    <div class="about-hero">
+        <div class="container">
+            <div class="hero-content">
+                <span class="hero-badge">О студии</span>
+                <h1 class="hero-title">{{ title }}</h1>
+                <p class="hero-subtitle">{{ sub_title|default:"Искусство красоты и стиля" }}</p>
+                
+                <div class="hero-stats" id="statsSection">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <span class="stat-number" data-count="287">0</span>
+                        <span class="stat-label">Довольных клиентов</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <span class="stat-number" data-count="5">0</span>
+                        <span class="stat-label">Лет опыта</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-cut"></i>
+                        </div>
+                        <span class="stat-number" data-count="1250">0</span>
+                        <span class="stat-label">Процедур выполнено</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="stat-number" data-count="4.9">0</span>
+                        <span class="stat-label">Средний рейтинг</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Волны внизу -->
+        <div class="hero-wave">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+                <path fill="#fff9f8" fill-opacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="container">
+        <div class="about-content">
+            <div class="about-grid">
+                <!-- Изображение -->
+                <div class="about-image-wrapper">
+                    <div class="about-image">
+                        <img src="{% static 'deps/images/about.jpg' %}" 
+                             alt="Мастер салона красоты" 
+                             class="main-image"
+                             loading="lazy">
+                        <div class="image-experience">
+                            <span class="exp-years">5+</span>
+                            <span class="exp-text">лет в индустрии красоты</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Текстовый контент -->
+                <div class="about-text">
+                    <div class="section-header">
+                        <span class="section-badge">Моя история</span>
+                        <h2 class="section-title">Путь к<br>совершенству</h2>
+                        <div class="section-divider"></div>
+                    </div>
+                    
+                    <div class="about-description">
+                        <p>{{ description|default:"Здравствуйте! Меня зовут [Имя], и я профессиональный мастер с многолетним опытом работы в индустрии красоты. Моя миссия — подчеркнуть вашу естественную красоту и подарить уверенность в себе." }}</p>
+                        <p>Я постоянно совершенствую свои навыки, посещаю мастер-классы и слежу за последними трендами, чтобы предложить вам только лучшее.</p>
+                    </div>
+
+                    <div class="features-list">
+                        {% for g in gal %}
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="feature-title">{{ g }}</h4>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="feature-title">Индивидуальный подход</h4>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="feature-title">Стерильные инструменты</h4>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="feature-title">Премиальная косметика</h4>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CTA секция -->
+    <div class="about-cta">
+        <div class="container">
+            <div class="cta-content">
+                <div class="cta-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h2 class="cta-title">Готовы к преображению?</h2>
+                <p class="cta-text">Запишитесь на консультацию — первый визит со скидкой 20%</p>
+                <div class="cta-buttons">
+                    <a href="{% url 'order:appointment' %}" class="cta-btn primary-btn">
+                        <i class="fas fa-calendar-check"></i>
+                        Записаться онлайн
+                    </a>
+                    <a href="tel:+79999999999" class="cta-btn secondary-btn">
+                        <i class="fas fa-phone-alt"></i>
+                        Позвонить
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Анимация счетчиков
+    const counters = document.querySelectorAll('.stat-number');
+    let animated = false;
+    
+    function animateCounters() {
+        if (animated) return;
+        
+        const statsSection = document.getElementById('statsSection');
+        const rect = statsSection.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight - 100;
+        
+        if (isVisible) {
+            animated = true;
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-count'));
+                let current = 0;
+                const increment = target / 60;
+                const isFloat = target % 1 !== 0;
+                
+                const updateCount = () => {
+                    if (current < target) {
+                        current += increment;
+                        if (current >= target) {
+                            current = target;
+                        }
+                        counter.textContent = isFloat ? current.toFixed(1) : Math.floor(current);
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        counter.textContent = isFloat ? target.toFixed(1) : target;
+                    }
+                };
+                
+                updateCount();
+            });
+        }
+    }
+    
+    // Запускаем при скролле
+    window.addEventListener('scroll', animateCounters);
+    animateCounters();
+    
+    // Плавный параллакс для hero
+    const hero = document.querySelector('.about-hero');
+    if (hero) {
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            hero.style.backgroundPositionY = `${scrolled * 0.3}px`;
+        });
+    }
+    
+    // Анимация элементов при скролле
+    const animateElements = document.querySelectorAll('.about-image-wrapper, .about-text, .stat-item');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '30px' });
+        
+        animateElements.forEach(el => {
+            el.classList.add('animate-on-scroll');
+            observer.observe(el);
+        });
+    } else {
+        animateElements.forEach(el => {
+            el.classList.add('animate-in');
+        });
+    }
+});
+</script>
+{% endblock content %}

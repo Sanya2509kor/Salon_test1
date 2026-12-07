@@ -1,0 +1,745 @@
+/* static/css/portfolio.css - Стили для портфолио */
+.portfolio-section {
+    padding: 2rem 0 3rem;
+    background: linear-gradient(180deg, #fff9f8 0%, #ffffff 100%);
+    min-height: 100vh;
+}
+
+/* ===== ЗАГОЛОВКИ ===== */
+.section-header {
+    margin-bottom: 2rem;
+}
+
+.section-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(196, 69, 105, 0.1) 0%, rgba(243, 166, 131, 0.1) 100%);
+    color: #c44569;
+    padding: 0.3rem 1rem;
+    border-radius: 40px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.section-subtitle {
+    font-size: 0.9rem;
+    color: #6c757d;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ===== ФИЛЬТРЫ ===== */
+.portfolio-filters {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
+.filter-btn {
+    background: white;
+    border: 1px solid #e5e7eb;
+    padding: 0.5rem 1.2rem;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #6c757d;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-btn:active {
+    transform: scale(0.95);
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    color: white;
+    border-color: transparent;
+}
+
+/* ===== СЕТКА ПОРТФОЛИО ===== */
+.portfolio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.portfolio-item {
+    transition: all 0.3s ease;
+}
+
+.portfolio-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.portfolio-card:active {
+    transform: scale(0.98);
+}
+
+/* ===== КАРУСЕЛЬ ===== */
+.portfolio-carousel {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.carousel-images {
+    position: relative;
+    height: 100%;
+}
+
+.carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+}
+
+.portfolio-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+/* Управление каруселью */
+.carousel-controls {
+    position: absolute;
+    bottom: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    padding: 0.4rem 0.7rem;
+    border-radius: 40px;
+    z-index: 5;
+}
+
+.carousel-nav {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #c44569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    transition: all 0.2s ease;
+}
+
+.carousel-nav:active {
+    transform: scale(0.9);
+}
+
+.carousel-counter {
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+/* Индикаторы */
+.carousel-dots {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    z-index: 5;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dot.active {
+    width: 20px;
+    border-radius: 10px;
+    background: white;
+}
+
+/* ===== ИНФОРМАЦИЯ ===== */
+.portfolio-info {
+    padding: 1.2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.portfolio-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.portfolio-description {
+    color: #6c757d;
+    line-height: 1.5;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    flex: 1;
+}
+
+.portfolio-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.portfolio-date,
+.portfolio-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    color: #adb5bd;
+}
+
+.portfolio-date i,
+.portfolio-category i {
+    color: #c44569;
+    font-size: 0.7rem;
+}
+
+/* Действия */
+.portfolio-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: auto;
+}
+
+.action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem;
+    border: none;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #f8f9fa;
+    color: #6c757d;
+}
+
+.action-btn:active {
+    transform: scale(0.96);
+}
+
+.like-btn i {
+    color: #c44569;
+}
+
+.like-btn .fas.fa-heart {
+    color: #c44569;
+}
+
+.share-btn {
+    background: #f8f9fa;
+}
+
+/* ===== CTA СЕКЦИЯ ===== */
+.portfolio-cta {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    border-radius: 24px;
+    margin-top: 2rem;
+    overflow: hidden;
+}
+
+.cta-content {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: white;
+}
+
+.cta-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.cta-content h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.cta-content p {
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+}
+
+.cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: white;
+    color: #c44569;
+    padding: 0.8rem 1.8rem;
+    border-radius: 44px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+
+.cta-btn:active {
+    transform: scale(0.96);
+}
+
+/* ===== МОДАЛЬНОЕ ОКНО ===== */
+.modal-content {
+    border-radius: 24px;
+    border: none;
+    overflow: hidden;
+    margin: 0.5rem;
+}
+
+.modal-body {
+    padding: 0;
+    position: relative;
+}
+
+.modal-image-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 500px;
+    background: #000;
+}
+
+.modal-full-image {
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    transition: opacity 0.2s ease;
+}
+
+/* Навигация в модальном окне */
+.modal-nav {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    z-index: 10;
+}
+
+/* Стили для кнопок навигации */
+.modal-nav-btn {
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: white;
+    font-size: 1.2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.modal-nav-btn:active {
+    transform: scale(0.92);
+    background: #c44569;
+}
+
+.modal-nav-btn:hover {
+    background: rgba(0, 0, 0, 0.9);
+    transform: scale(1.1);
+}
+
+/* Счётчик в модальном окне */
+.modal-counter {
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    color: white;
+    padding: 0.3rem 0.9rem;
+    border-radius: 40px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    min-width: 60px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.modal-caption {
+    padding: 0.8rem 1rem;
+    text-align: center;
+    color: #6c757d;
+    font-size: 0.8rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* ===== МОДАЛЬНОЕ ОКНО ШАРИНГА ===== */
+.share-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1100;
+    align-items: center;
+    justify-content: center;
+}
+
+.share-modal.active {
+    display: flex;
+}
+
+.share-modal-content {
+    background: white;
+    border-radius: 24px;
+    max-width: 400px;
+    width: 90%;
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.share-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.share-modal-header h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.share-modal-header h4 i {
+    color: #c44569;
+    margin-right: 0.5rem;
+}
+
+.share-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6c757d;
+}
+
+.share-modal-body {
+    padding: 1.2rem;
+}
+
+.share-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.2rem;
+}
+
+.share-buttons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: white;
+}
+
+.share-buttons button:active {
+    transform: scale(0.96);
+}
+
+.share-btn-vk { background: #4c75a3; }
+.share-btn-telegram { background: #28a8e9; }
+.share-btn-whatsapp { background: #25D366; }
+.share-btn-copy { background: #6c757d; }
+
+.share-link-container {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.share-link-container input {
+    flex: 1;
+    padding: 0.7rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    background: #f8f9fa;
+}
+
+.copy-link-btn {
+    background: #c44569;
+    color: white;
+    border: none;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* ===== УВЕДОМЛЕНИЯ ===== */
+.global-notification {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    z-index: 1200;
+    transform: translateY(100px);
+    transition: transform 0.3s ease;
+}
+
+.global-notification.show {
+    transform: translateY(0);
+}
+
+.notification-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.2rem;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.notification-success {
+    background: #d4edda;
+    color: #155724;
+    border-left: 4px solid #28a745;
+}
+
+.notification-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-left: 4px solid #17a2b8;
+}
+
+/* ===== ПУСТОЕ ПОРТФОЛИО ===== */
+.empty-portfolio {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 24px;
+}
+
+.empty-portfolio i {
+    font-size: 4rem;
+    color: #c44569;
+    margin-bottom: 1rem;
+}
+
+.empty-portfolio h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.empty-portfolio p {
+    color: #6c757d;
+}
+
+/* ===== ПЛАНШЕТЫ (от 768px) ===== */
+@media (min-width: 768px) {
+    .portfolio-section {
+        padding: 3rem 0 4rem;
+    }
+    
+    .section-title {
+        font-size: 2.5rem;
+    }
+    
+    .portfolio-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.8rem;
+    }
+    
+    .portfolio-carousel {
+        height: 320px;
+    }
+    
+    .portfolio-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+    
+    .carousel-nav:hover {
+        background: #c44569;
+        color: white;
+    }
+    
+    .action-btn:hover {
+        background: linear-gradient(135deg, rgba(196, 69, 105, 0.1) 0%, rgba(243, 166, 131, 0.1) 100%);
+    }
+    
+    .cta-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .global-notification {
+        left: auto;
+        right: 20px;
+        max-width: 350px;
+    }
+    
+    .modal-nav-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.1rem;
+        background: rgba(0, 0, 0, 0.7);
+    }
+    
+    .modal-counter {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.8rem;
+    }
+    
+    .modal-full-image {
+        max-height: 60vh;
+    }
+}
+
+/* ===== ДЕСКТОП (от 1024px) ===== */
+@media (min-width: 1024px) {
+    .portfolio-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+    
+    .portfolio-carousel {
+        height: 350px;
+    }
+    
+    .section-title {
+        font-size: 3rem;
+    }
+    
+    .cta-content {
+        padding: 3rem 2rem;
+    }
+    
+    .cta-content h2 {
+        font-size: 1.8rem;
+    }
+}
+
+/* ===== МАЛЕНЬКИЕ ТЕЛЕФОНЫ (до 380px) ===== */
+@media (max-width: 380px) {
+    .portfolio-carousel {
+        height: 220px;
+    }
+    
+    .portfolio-title {
+        font-size: 1rem;
+    }
+    
+    .portfolio-actions {
+        flex-direction: column;
+    }
+    
+    .share-buttons {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== ТЕЛЕФОНЫ (до 480px) ===== */
+@media (max-width: 480px) {
+    .modal-nav-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}
+
+/* Уменьшенная анимация */
+@media (prefers-reduced-motion: reduce) {
+    .carousel-slide,
+    .portfolio-item,
+    .action-btn,
+    .cta-btn {
+        transition: none;
+    }
+    
+    .carousel-nav:active,
+    .action-btn:active {
+        transform: none;
+    }
+}

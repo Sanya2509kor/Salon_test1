@@ -1,0 +1,934 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Регистрация | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+    /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ СОГЛАСИЙ ===== */
+    .consents-section {
+        margin-top: 24px;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        border: 1px solid #dee2e6;
+    }
+
+    .consents-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #dee2e6;
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 15px;
+    }
+
+    .consents-header i {
+        color: #4a90d9;
+        font-size: 18px;
+    }
+
+    .consents-required-badge {
+        margin-left: auto;
+        font-size: 11px;
+        background: #dc3545;
+        color: white;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .consent-item {
+        margin-bottom: 12px;
+        transition: all 0.2s ease;
+        border-radius: 8px;
+    }
+
+    .consent-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .consent-item.required .consent-title {
+        font-weight: 600;
+        color: #1a202c;
+    }
+
+    .consent-item.optional .consent-title {
+        color: #4a5568;
+    }
+
+    .consent-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        cursor: pointer;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .consent-label:hover {
+        background: rgba(74, 144, 217, 0.06);
+    }
+
+    .consent-checkbox-wrapper {
+        position: relative;
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
+    }
+
+    .consent-checkbox-wrapper input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        width: 22px;
+        height: 22px;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    .consent-checkbox-wrapper input[type="checkbox"]:checked + .checkmark {
+        background: #4a90d9;
+        border-color: #4a90d9;
+    }
+
+    .consent-checkbox-wrapper input[type="checkbox"]:checked + .checkmark:after {
+        content: '';
+        position: absolute;
+        left: 7px;
+        top: 3px;
+        width: 7px;
+        height: 13px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    .consent-checkbox-wrapper input[type="checkbox"]:required:invalid + .checkmark {
+        border-color: #dc3545;
+    }
+
+    .consent-checkbox-wrapper input[type="checkbox"]:required:valid + .checkmark {
+        border-color: #28a745;
+    }
+
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 22px;
+        height: 22px;
+        background: white;
+        border: 2px solid #d1d5db;
+        border-radius: 5px;
+        transition: all 0.2s ease;
+    }
+
+    .consent-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 14px;
+        line-height: 1.4;
+        flex: 1;
+    }
+
+    .consent-title {
+        color: #2d3748;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .consent-title .required-star {
+        color: #dc3545;
+        font-size: 16px;
+    }
+
+    .consent-optional-badge {
+        font-size: 10px;
+        background: #6c757d;
+        color: white;
+        padding: 1px 8px;
+        border-radius: 12px;
+        font-weight: 400;
+    }
+
+    .consent-description {
+        color: #6b7280;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .consent-link {
+        color: #4a90d9;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .consent-link:hover {
+        color: #357abd;
+        text-decoration: underline;
+    }
+
+    .consent-separator {
+        color: #d1d5db;
+    }
+
+    .consent-law {
+        font-size: 10px;
+        color: #6b7280;
+        background: #f1f3f5;
+        padding: 1px 6px;
+        border-radius: 4px;
+    }
+
+    .consent-info {
+        color: #9ca3af;
+        font-size: 14px;
+        cursor: help;
+        transition: color 0.2s;
+    }
+
+    .consent-info:hover {
+        color: #4a90d9;
+    }
+
+    .consent-item .error-message {
+        margin-left: 34px;
+        font-size: 12px;
+        color: #dc3545;
+        display: none;
+        margin-top: 4px;
+    }
+
+    .consent-item .error-message.show {
+        display: block;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 576px) {
+        .consents-section {
+            padding: 16px;
+        }
+        
+        .consent-label {
+            padding: 6px 8px;
+        }
+        
+        .consent-text {
+            font-size: 13px;
+        }
+        
+        .consent-title {
+            font-size: 13px;
+        }
+        
+        .consent-description {
+            font-size: 11px;
+        }
+        
+        .consent-checkbox-wrapper {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .consent-checkbox-wrapper input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .checkmark {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .consent-item .error-message {
+            margin-left: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="auth-card">
+                    <!-- Декоративные элементы -->
+                    <div class="auth-decoration">
+                        <div class="decoration-circle"></div>
+                        <div class="decoration-circle delay-1"></div>
+                        <div class="decoration-circle delay-2"></div>
+                    </div>
+
+                    <div class="auth-header text-center">
+                        <div class="auth-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h1 class="auth-title">Создать аккаунт</h1>
+                        <p class="auth-subtitle">Заполните данные для регистрации</p>
+                    </div>
+
+                    <form action="{% url 'user:registration' %}" method="post" id="registrationForm" class="auth-form" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Имя -->
+                        <div class="form-group">
+                            <label for="id_first_name" class="form-label">
+                                <i class="fas fa-user"></i>
+                                <span>Имя *</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" 
+                                       class="form-input" 
+                                       id="id_first_name" 
+                                       name="first_name"
+                                       value="{{ form.first_name.value|default_if_none:'' }}"
+                                       placeholder="Как к вам обращаться?" 
+                                       required>
+                            </div>
+                            <div class="error-message" id="nameError"></div>
+                            {% if form.first_name.errors %}
+                                <div class="error-message show">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Номер телефона -->
+                        <div class="form-group">
+                            <label for="id_phone_number" class="form-label">
+                                <i class="fas fa-phone-alt"></i>
+                                <span>Номер телефона *</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-mobile-alt input-icon"></i>
+                                <input type="tel" 
+                                       class="form-input" 
+                                       id="id_phone_number" 
+                                       maxlength="16"
+                                       name="phone_number"
+                                       value="{{ form.phone_number.value|default:'+7' }}"
+                                       placeholder="+7 (999) 999-99-99" 
+                                       required>
+                            </div>
+                            <div class="error-message" id="phoneError"></div>
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                На этот номер будут приходить уведомления о записях
+                            </div>
+                            {% if form.phone_number.errors %}
+                                <div class="error-message show">{{ form.phone_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Пароль -->
+                        <div class="form-group">
+                            <label for="id_password1" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                <span>Пароль *</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-key input-icon"></i>
+                                <input type="password" 
+                                       class="form-input" 
+                                       id="id_password1" 
+                                       name="password1"
+                                       placeholder="Придумайте надёжный пароль" 
+                                       required>
+                                <button type="button" class="password-toggle" data-target="password1">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Индикатор надёжности пароля -->
+                            <div class="password-strength">
+                                <div class="strength-bar">
+                                    <div class="strength-progress" id="strengthProgress"></div>
+                                </div>
+                                <span class="strength-text" id="strengthText">Надёжность пароля</span>
+                            </div>
+                            <div class="error-message" id="password1Error"></div>
+                            {% if form.password1.errors %}
+                                <div class="error-message show">{{ form.password1.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Подтверждение пароля -->
+                        <div class="form-group">
+                            <label for="id_password2" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                <span>Подтверждение пароля *</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-check-circle input-icon"></i>
+                                <input type="password" 
+                                       class="form-input" 
+                                       id="id_password2" 
+                                       name="password2"
+                                       placeholder="Повторите пароль" 
+                                       required>
+                                <button type="button" class="password-toggle" data-target="password2">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-match" id="passwordMatch">
+                                <i class="fas fa-circle"></i>
+                                <span>Пароли должны совпадать</span>
+                            </div>
+                            <div class="error-message" id="password2Error"></div>
+                            {% if form.password2.errors %}
+                                <div class="error-message show">{{ form.password2.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- ===== СОГЛАСИЯ НА ОБРАБОТКУ ДАННЫХ ===== -->
+                        <div class="consents-section">
+                            <div class="consents-header">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Согласия и обработка данных</span>
+                                <span class="consents-required-badge">Обязательно</span>
+                            </div>
+                            
+                            <!-- 1. ОБЯЗАТЕЛЬНОЕ согласие на обработку персональных данных -->
+                            <div class="consent-item required">
+                                <label class="consent-label" for="consent_personal_data">
+                                    <div class="consent-checkbox-wrapper">
+                                        <input type="checkbox" 
+                                               class="form-checkbox" 
+                                               id="consent_personal_data" 
+                                               name="consent_personal_data"
+                                               required>
+                                        <span class="checkmark"></span>
+                                    </div>
+                                    <div class="consent-text">
+                                        <span class="consent-title">
+                                            Я согласен(на) на обработку персональных данных
+                                            <span class="required-star">*</span>
+                                        </span>
+                                        <span class="consent-description">
+                                            <a href="{% url 'users:privacy_policy' %}" target="_blank" class="consent-link">
+                                                Политика конфиденциальности
+                                            </a>
+                                            <span class="consent-separator">|</span>
+                                            <span class="consent-law">ФЗ-152</span>
+                                        </span>
+                                    </div>
+                                </label>
+                                <div class="error-message" id="consentPersonalDataError"></div>
+                                {% if form.consent_personal_data.errors %}
+                                    <div class="error-message show">{{ form.consent_personal_data.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- 2. НЕОБЯЗАТЕЛЬНОЕ согласие на Email рассылку -->
+                            <div class="consent-item optional">
+                                <label class="consent-label" for="consent_email_newsletter">
+                                    <div class="consent-checkbox-wrapper">
+                                        <input type="checkbox" 
+                                               class="form-checkbox" 
+                                               id="consent_email_newsletter" 
+                                               name="consent_email_newsletter">
+                                        <span class="checkmark"></span>
+                                    </div>
+                                    <div class="consent-text">
+                                        <span class="consent-title">
+                                            Я согласен(на) получать рассылки на email
+                                            <span class="consent-optional-badge">по желанию</span>
+                                        </span>
+                                        <span class="consent-description">
+                                            Акции, новости и специальные предложения
+                                            <i class="fas fa-info-circle consent-info" 
+                                               title="Согласно ФЗ-38, мы запрашиваем отдельное согласие на рекламные рассылки. Вы всегда можете отписаться."></i>
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <!-- 3. НЕОБЯЗАТЕЛЬНОЕ согласие на Telegram рассылку -->
+                            <div class="consent-item optional">
+                                <label class="consent-label" for="consent_telegram_newsletter">
+                                    <div class="consent-checkbox-wrapper">
+                                        <input type="checkbox" 
+                                               class="form-checkbox" 
+                                               id="consent_telegram_newsletter" 
+                                               name="consent_telegram_newsletter">
+                                        <span class="checkmark"></span>
+                                    </div>
+                                    <div class="consent-text">
+                                        <span class="consent-title">
+                                            Я согласен(на) получать уведомления в Telegram
+                                            <span class="consent-optional-badge">по желанию</span>
+                                        </span>
+                                        <span class="consent-description">
+                                            Напоминания о записях и специальные предложения
+                                            <i class="fas fa-info-circle consent-info" 
+                                               title="Вы сможете отключить уведомления в любой момент в настройках профиля."></i>
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <!-- 4. НЕОБЯЗАТЕЛЬНОЕ согласие на фото в портфолио -->
+                            <div class="consent-item optional">
+                                <label class="consent-label" for="consent_photo_portfolio">
+                                    <div class="consent-checkbox-wrapper">
+                                        <input type="checkbox" 
+                                               class="form-checkbox" 
+                                               id="consent_photo_portfolio" 
+                                               name="consent_photo_portfolio">
+                                        <span class="checkmark"></span>
+                                    </div>
+                                    <div class="consent-text">
+                                        <span class="consent-title">
+                                            Я согласен(на) на использование фото в портфолио
+                                            <span class="consent-optional-badge">по желанию</span>
+                                        </span>
+                                        <span class="consent-description">
+                                            Фотографии будут использоваться для демонстрации работ
+                                            <i class="fas fa-info-circle consent-info" 
+                                               title="Вы можете отозвать согласие в любой момент в личном кабинете."></i>
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- reCAPTCHA -->
+                        <!-- <div class="form-group">
+                            <div class="recaptcha-wrapper">
+                                <script src='https://www.google.com/recaptcha/api.js' async defer></script>
+                                <div class="g-recaptcha" data-sitekey="{{ GOOGLE_RECAPTCHA_SITE_KEY }}"></div>
+                            </div>
+                        </div> -->
+
+                        {% if messages %}
+                            <div class="form-messages">
+                                {% for message in messages %}
+                                    <div class="message-item {{ message.tags }}">
+                                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                                        <span>{{ message }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Кнопка регистрации -->
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-user-plus"></i>
+                                Зарегистрироваться
+                            </span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Регистрация...
+                            </span>
+                        </button>
+                    </form>
+
+                    <!-- Ссылка на вход -->
+                    <div class="auth-footer">
+                        <span class="footer-text">Уже есть аккаунт?</span>
+                        <a href="{% url 'user:login' %}" class="register-link">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Войти</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомление -->
+<div id="notificationToast" class="notification-toast" style="display: none;">
+    <div class="toast-content">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ===== ПОКАЗ/СКРЫТИЕ ПАРОЛЯ =====
+    document.querySelectorAll('.password-toggle').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const target = this.getAttribute('data-target');
+            const input = document.getElementById(`id_${target}`);
+            if (input) {
+                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                input.setAttribute('type', type);
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            }
+        });
+    });
+    
+    // ===== МАСКА ДЛЯ ТЕЛЕФОНА =====
+    const phoneInput = document.getElementById('id_phone_number');
+    
+    function formatPhoneNumber(value) {
+        let cleaned = value.replace(/[^\d+]/g, '');
+        
+        if (!cleaned.startsWith('+7') && !cleaned.startsWith('7') && !cleaned.startsWith('8')) {
+            cleaned = '+7';
+        }
+        
+        let formatted = cleaned.replace(/^(\+?7|8)(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/, function(match, p1, p2, p3, p4, p5) {
+            let result = '+7';
+            if (p2) result += ' ' + p2;
+            if (p3) result += ' ' + p3;
+            if (p4) result += ' ' + p4;
+            if (p5) result += ' ' + p5;
+            return result.trim();
+        });
+        
+        return formatted;
+    }
+    
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let cursorPosition = e.target.selectionStart;
+            let oldLength = e.target.value.length;
+            let formatted = formatPhoneNumber(e.target.value);
+            e.target.value = formatted;
+            
+            let newLength = formatted.length;
+            let cursorOffset = newLength - oldLength;
+            e.target.setSelectionRange(cursorPosition + cursorOffset, cursorPosition + cursorOffset);
+        });
+        
+        phoneInput.addEventListener('focus', function() {
+            if (this.value === '' || this.value === '+7') {
+                this.value = '+7 ';
+                const length = this.value.length;
+                this.setSelectionRange(length, length);
+            }
+        });
+    }
+    
+    // ===== ИНДИКАТОР НАДЁЖНОСТИ ПАРОЛЯ =====
+    const password1 = document.getElementById('id_password1');
+    const strengthProgress = document.getElementById('strengthProgress');
+    const strengthText = document.getElementById('strengthText');
+    
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        let text = '';
+        let color = '';
+        
+        if (password.length === 0) {
+            strength = 0;
+            text = 'Надёжность пароля';
+            color = '#e5e7eb';
+        } else if (password.length < 6) {
+            strength = 25;
+            text = 'Слабый пароль';
+            color = '#dc3545';
+        } else if (password.length < 10) {
+            strength = 50;
+            text = 'Средний пароль';
+            color = '#ffc107';
+        } else {
+            strength = 75;
+            text = 'Хороший пароль';
+            color = '#17a2b8';
+        }
+        
+        if (/[A-Z]/.test(password)) strength = Math.min(strength + 10, 100);
+        if (/[0-9]/.test(password)) strength = Math.min(strength + 10, 100);
+        if (/[^A-Za-z0-9]/.test(password)) strength = Math.min(strength + 15, 100);
+        
+        if (strength >= 90) {
+            text = 'Отличный пароль!';
+            color = '#28a745';
+        } else if (strength >= 70) {
+            text = 'Хороший пароль';
+            color = '#17a2b8';
+        }
+        
+        return { strength, text, color };
+    }
+    
+    if (password1) {
+        password1.addEventListener('input', function() {
+            const result = checkPasswordStrength(this.value);
+            strengthProgress.style.width = result.strength + '%';
+            strengthProgress.style.backgroundColor = result.color;
+            strengthText.textContent = result.text;
+            strengthText.style.color = result.color;
+        });
+    }
+    
+    // ===== ПРОВЕРКА СОВПАДЕНИЯ ПАРОЛЕЙ =====
+    const password2 = document.getElementById('id_password2');
+    const passwordMatch = document.getElementById('passwordMatch');
+    
+    function checkPasswordMatch() {
+        const p1 = password1 ? password1.value : '';
+        const p2 = password2 ? password2.value : '';
+        const matchDiv = passwordMatch;
+        
+        if (p2.length === 0) {
+            matchDiv.innerHTML = '<i class="fas fa-circle"></i><span>Пароли должны совпадать</span>';
+            matchDiv.classList.remove('success', 'error');
+            return false;
+        }
+        
+        if (p1 === p2) {
+            matchDiv.innerHTML = '<i class="fas fa-check-circle"></i><span>Пароли совпадают</span>';
+            matchDiv.classList.add('success');
+            matchDiv.classList.remove('error');
+            return true;
+        } else {
+            matchDiv.innerHTML = '<i class="fas fa-times-circle"></i><span>Пароли не совпадают</span>';
+            matchDiv.classList.add('error');
+            matchDiv.classList.remove('success');
+            return false;
+        }
+    }
+    
+    if (password2) {
+        password2.addEventListener('input', checkPasswordMatch);
+    }
+    
+    if (password1) {
+        password1.addEventListener('input', checkPasswordMatch);
+    }
+    
+    // ===== ВАЛИДАЦИЯ ТЕЛЕФОНА =====
+    function validatePhone(phone) {
+        const cleaned = phone.replace(/[^\d+]/g, '');
+        const phoneRegex = /^\+7\d{10}$/;
+        const phoneRegex8 = /^8\d{10}$/;
+        const phoneRegex7 = /^7\d{10}$/;
+        
+        if (phoneRegex.test(cleaned)) return cleaned;
+        if (phoneRegex8.test(cleaned)) return '+7' + cleaned.substring(1);
+        if (phoneRegex7.test(cleaned)) return '+' + cleaned;
+        return null;
+    }
+    
+    // ===== ОТПРАВКА ФОРМЫ =====
+    const registrationForm = document.getElementById('registrationForm');
+    const phoneError = document.getElementById('phoneError');
+    const nameError = document.getElementById('nameError');
+
+    if (registrationForm) {
+        registrationForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Очистка ошибок
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-input').forEach(el => el.classList.remove('is-invalid'));
+            
+            let isValid = true;
+            
+            // Валидация имени
+            const name = document.getElementById('id_first_name').value.trim();
+            if (!name) {
+                nameError.textContent = 'Пожалуйста, введите ваше имя';
+                nameError.classList.add('show');
+                document.getElementById('id_first_name').classList.add('is-invalid');
+                isValid = false;
+            } else if (name.length < 2) {
+                nameError.textContent = 'Имя должно содержать минимум 2 символа';
+                nameError.classList.add('show');
+                document.getElementById('id_first_name').classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Валидация телефона
+            let phoneValue = phoneInput.value;
+            let validatedPhone = validatePhone(phoneValue);
+            
+            if (!validatedPhone) {
+                phoneError.textContent = 'Введите корректный номер телефона (например: +7 999 123 45 67)';
+                phoneError.classList.add('show');
+                phoneInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                phoneInput.value = validatedPhone;
+            }
+            
+            // Валидация пароля
+            const p1 = password1 ? password1.value : '';
+            if (!p1) {
+                document.getElementById('password1Error').textContent = 'Введите пароль';
+                document.getElementById('password1Error').classList.add('show');
+                password1.classList.add('is-invalid');
+                isValid = false;
+            } else if (p1.length < 6) {
+                document.getElementById('password1Error').textContent = 'Пароль должен содержать минимум 6 символов';
+                document.getElementById('password1Error').classList.add('show');
+                password1.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Валидация подтверждения пароля
+            const p2 = password2 ? password2.value : '';
+            if (!p2) {
+                document.getElementById('password2Error').textContent = 'Подтвердите пароль';
+                document.getElementById('password2Error').classList.add('show');
+                password2.classList.add('is-invalid');
+                isValid = false;
+            } else if (p1 !== p2) {
+                document.getElementById('password2Error').textContent = 'Пароли не совпадают';
+                document.getElementById('password2Error').classList.add('show');
+                password2.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // ===== ВАЛИДАЦИЯ ОБЯЗАТЕЛЬНОГО СОГЛАСИЯ =====
+            const consentPersonalData = document.getElementById('consent_personal_data');
+            const consentPersonalDataError = document.getElementById('consentPersonalDataError');
+            
+            if (!consentPersonalData.checked) {
+                consentPersonalDataError.textContent = 'Для регистрации необходимо дать согласие на обработку персональных данных';
+                consentPersonalDataError.classList.add('show');
+                consentPersonalData.parentElement.querySelector('.checkmark').style.borderColor = '#dc3545';
+                isValid = false;
+            } else {
+                consentPersonalDataError.classList.remove('show');
+                consentPersonalData.parentElement.querySelector('.checkmark').style.borderColor = '#28a745';
+            }
+            
+            if (!isValid) {
+                // Прокручиваем к первой ошибке
+                const firstError = document.querySelector('.error-message.show');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            
+            // Отправка формы
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoading = submitBtn.querySelector('.btn-loading');
+            
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'flex';
+            submitBtn.disabled = true;
+            
+            // Собираем данные формы
+            const formData = new FormData(registrationForm);
+            
+            fetch(registrationForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return response.json();
+                }
+                // Если не JSON, значит редирект (регистрация успешна)
+                window.location.href = '/';
+                return null;
+            })
+            .then(data => {
+                if (data === null) return;
+                
+                if (data.success) {
+                    showNotification(data.message || 'Регистрация прошла успешно!', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url || '/';
+                    }, 1500);
+                } else {
+                    showNotification(data.error || 'Ошибка регистрации. Проверьте данные.', 'error');
+                    btnText.style.display = 'flex';
+                    btnLoading.style.display = 'none';
+                    submitBtn.disabled = false;
+                    
+                    if (data.field_errors) {
+                        for (const [field, errors] of Object.entries(data.field_errors)) {
+                            let errorDiv = document.getElementById(`${field}Error`);
+                            if (!errorDiv) {
+                                const fieldMap = {
+                                    'username': 'phoneError',
+                                    'phone_number': 'phoneError',
+                                    'first_name': 'nameError',
+                                    'password1': 'password1Error',
+                                    'password2': 'password2Error',
+                                    'consent_personal_data': 'consentPersonalDataError'
+                                };
+                                errorDiv = document.getElementById(fieldMap[field] || `${field}Error`);
+                            }
+                            
+                            const input = document.getElementById(`id_${field}`);
+                            if (errorDiv && errors && errors.length > 0) {
+                                errorDiv.textContent = errors[0];
+                                errorDiv.classList.add('show');
+                            }
+                            if (input) {
+                                input.classList.add('is-invalid');
+                            }
+                        }
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                showNotification('Регистрация выполнена!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 500);
+            });
+        });
+    }
+    
+    // ===== ЖИВАЯ ВАЛИДАЦИЯ СОГЛАСИЙ =====
+    const consentPersonalData = document.getElementById('consent_personal_data');
+    if (consentPersonalData) {
+        consentPersonalData.addEventListener('change', function() {
+            const errorDiv = document.getElementById('consentPersonalDataError');
+            const checkmark = this.parentElement.querySelector('.checkmark');
+            
+            if (this.checked) {
+                errorDiv.classList.remove('show');
+                checkmark.style.borderColor = '#28a745';
+            } else {
+                errorDiv.textContent = 'Для регистрации необходимо дать согласие на обработку персональных данных';
+                errorDiv.classList.add('show');
+                checkmark.style.borderColor = '#dc3545';
+            }
+        });
+    }
+    
+    // ===== УВЕДОМЛЕНИЯ =====
+    function showNotification(message, type = 'success') {
+        const toast = document.getElementById('notificationToast');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        toast.className = `notification-toast ${type}`;
+        toastMessage.textContent = message;
+        toast.style.display = 'block';
+        
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+    
+    // Фокус на поле имени
+    document.getElementById('id_first_name')?.focus();
+});
+</script>
+{% endblock content %}

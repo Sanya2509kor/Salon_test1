@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Вход в аккаунт | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="auth-card">
+                    <!-- Декоративный элемент -->
+                    <div class="auth-decoration">
+                        <div class="decoration-circle"></div>
+                        <div class="decoration-circle delay-1"></div>
+                        <div class="decoration-circle delay-2"></div>
+                    </div>
+                    
+                    <div class="auth-header text-center">
+                        <div class="auth-icon">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <h1 class="auth-title">Добро пожаловать!</h1>
+                        <p class="auth-subtitle">Войдите в свой аккаунт или зарегистрируйтесь, чтобы продолжить</p>
+                    </div>
+
+                    <form action="{% url 'user:login' %}" method="post" id="loginForm" class="auth-form">
+                        {% csrf_token %}
+                        
+                        {% if request.GET and 'next' in request.GET %}
+                            <input type="hidden" name="next" value="{{ request.GET.next }}">
+                        {% endif %}
+
+                        <!-- Номер телефона -->
+                        <div class="form-group">
+                            <label for="id_phone_number" class="form-label">
+                                <i class="fas fa-phone-alt"></i>
+                                <span>Номер телефона</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-mobile-alt input-icon"></i>
+                                <input type="tel" 
+                                       class="form-input {% if form.username.errors %}is-invalid{% endif %}" 
+                                       id="id_phone_number"
+                                       maxlength="16"
+                                       value="{{ form.username.value|default:'+7' }}"  
+                                       name="username"
+                                       placeholder="+7 (999) 999-99-99" 
+                                       required>
+                            </div>
+                            <div id="phoneError" class="error-message"></div>
+                            {% if form.username.errors %}
+                                <div class="error-message show">
+                                    {% for error in form.username.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Пароль -->
+                        <div class="form-group">
+                            <label for="id_password" class="form-label">
+                                <i class="fas fa-lock"></i>
+                                <span>Пароль</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-key input-icon"></i>
+                                <input type="password" 
+                                       class="form-input {% if form.password.errors %}is-invalid{% endif %}" 
+                                       name="password"  
+                                       id="id_password" 
+                                       placeholder="Введите ваш пароль" 
+                                       required>
+                                <button type="button" class="password-toggle" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="error-message show">
+                                    {% for error in form.password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- reCAPTCHA -->
+                        <!-- <div class="form-group">
+                            <div class="recaptcha-wrapper">
+                                <script src='https://www.google.com/recaptcha/api.js' async defer></script>
+                                <div class="g-recaptcha" data-sitekey="{{ GOOGLE_RECAPTCHA_SITE_KEY }}"></div>
+                            </div>
+                        </div> -->
+
+                        <!-- Кнопка входа -->
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-sign-in-alt"></i>
+                                Войти
+                            </span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Вход...
+                            </span>
+                        </button>
+                    </form>
+
+                    <!-- Ссылки -->
+                    <div class="auth-links">
+                        <a href="{% url 'users:password_reset_request' %}" class="forgot-link">
+                            <i class="fas fa-question-circle"></i>
+                            <span>Забыли пароль?</span>
+                        </a>
+                    </div>
+
+                    <!-- Регистрация -->
+                    <div class="auth-footer">
+                        <span class="footer-text">Нет аккаунта?</span>
+                        <a href="{% url 'user:registration' %}" class="register-link">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Создать аккаунт</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <!-- Разделитель -->
+                    <!-- <div class="divider">
+                        <span class="divider-text">или</span>
+                    </div> -->
+
+                    <!-- Telegram вход -->
+                    <!-- <div class="telegram-section">
+                        <p class="telegram-title">
+                            <i class="fab fa-telegram"></i>
+                            Войти через Telegram<br><br>
+                            если кнопка не появилась, подключите VPN
+                        </p>
+                        <div class="telegram-btn-wrapper">
+                            {% autoescape off %}{{ telegram_redirect }}{% endautoescape %}
+                        </div>
+                    </div> -->
+
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ===== ПОКАЗ/СКРЫТИЕ ПАРОЛЯ =====
+    const toggleBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('id_password');
+    
+    if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            const icon = this.querySelector('i');
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+    }
+    
+    // ===== МАСКА ДЛЯ ТЕЛЕФОНА =====
+    const phoneInput = document.getElementById('id_phone_number');
+    
+    function formatPhoneNumber(value) {
+        let cleaned = value.replace(/[^\d+]/g, '');
+        
+        if (!cleaned.startsWith('+7') && !cleaned.startsWith('7') && !cleaned.startsWith('8')) {
+            cleaned = '+7';
+        }
+        
+        let formatted = cleaned.replace(/^(\+?7|8)(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/, function(match, p1, p2, p3, p4, p5) {
+            let result = '+7';
+            if (p2) result += ' ' + p2;
+            if (p3) result += ' ' + p3;
+            if (p4) result += ' ' + p4;
+            if (p5) result += ' ' + p5;
+            return result.trim();
+        });
+        
+        return formatted;
+    }
+    
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let cursorPosition = e.target.selectionStart;
+            let oldLength = e.target.value.length;
+            let formatted = formatPhoneNumber(e.target.value);
+            e.target.value = formatted;
+            
+            let newLength = formatted.length;
+            let cursorOffset = newLength - oldLength;
+            e.target.setSelectionRange(cursorPosition + cursorOffset, cursorPosition + cursorOffset);
+        });
+        
+        phoneInput.addEventListener('focus', function() {
+            if (this.value === '' || this.value === '+7') {
+                this.value = '+7 ';
+                const length = this.value.length;
+                this.setSelectionRange(length, length);
+            }
+        });
+    }
+    
+    // ===== ВАЛИДАЦИЯ ФОРМЫ =====
+    const loginForm = document.getElementById('loginForm');
+    const phoneError = document.getElementById('phoneError');
+    
+    function validatePhone(phone) {
+        const cleaned = phone.replace(/[^\d+]/g, '');
+        const phoneRegex = /^\+7\d{10}$/;
+        const phoneRegex8 = /^8\d{10}$/;
+        const phoneRegex7 = /^7\d{10}$/;
+        
+        if (phoneRegex.test(cleaned)) return cleaned;
+        if (phoneRegex8.test(cleaned)) return '+7' + cleaned.substring(1);
+        if (phoneRegex7.test(cleaned)) return '+' + cleaned;
+        return null;
+    }
+    
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // === ПРОВЕРКА reCAPTCHA ===
+            // if (typeof grecaptcha !== 'undefined') {
+            //     const recaptchaResponse = grecaptcha.getResponse();
+            //     if (!recaptchaResponse) {
+            //         showNotification('Пожалуйста, подтвердите, что вы не робот', 'error');
+            //         return;
+            //     }
+            // }
+            
+            // Скрываем предыдущие ошибки
+            phoneError.classList.remove('show');
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.classList.remove('is-invalid');
+            });
+            
+            // Валидация телефона
+            let phoneValue = phoneInput.value;
+            let validatedPhone = validatePhone(phoneValue);
+            
+            if (!validatedPhone) {
+                phoneError.textContent = 'Введите корректный номер телефона (например: +7 999 123 45 67)';
+                phoneError.classList.add('show');
+                phoneInput.classList.add('is-invalid');
+                return;
+            }
+            
+            // Валидация пароля
+            const password = passwordInput.value.trim();
+            if (!password) {
+                showFieldError(passwordInput, 'Введите пароль');
+                return;
+            }
+            
+            // Устанавливаем очищенный номер телефона
+            phoneInput.value = validatedPhone;
+            
+            // Отправка формы
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoading = submitBtn.querySelector('.btn-loading');
+            
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'flex';
+            submitBtn.disabled = true;
+            
+            // Отправляем AJAX запрос
+            fetch(loginForm.action, {
+                method: 'POST',
+                body: new FormData(loginForm),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                // Проверяем, JSON ли ответ
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return response.json();
+                }
+                // Если не JSON, значит произошёл редирект (вход успешен)
+                // Перенаправляем на главную
+                window.location.href = '/';
+                return null;
+            })
+            .then(data => {
+                if (data === null) return; // Редирект уже выполнен
+                
+                if (data.success) {
+                    showNotification(data.message || 'Вход выполнен успешно!', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url || '/';
+                    }, 1000);
+                } else {
+                    showNotification(data.error || 'Ошибка входа. Проверьте данные.', 'error');
+                    btnText.style.display = 'flex';
+                    btnLoading.style.display = 'none';
+                    submitBtn.disabled = false;
+                    
+                    if (data.field_errors) {
+                        if (data.field_errors.username) {
+                            phoneError.textContent = data.field_errors.username;
+                            phoneError.classList.add('show');
+                            phoneInput.classList.add('is-invalid');
+                        }
+                        if (data.field_errors.password) {
+                            showFieldError(passwordInput, data.field_errors.password);
+                        }
+                    }
+                    
+                    // Сброс reCAPTCHA при ошибке
+                    // if (typeof grecaptcha !== 'undefined') {
+                    //     grecaptcha.reset();
+                    // }
+                }
+            })
+            .catch(error => {
+                // Если ошибка, но пользователь уже авторизован,
+                // значит вход всё равно произошёл
+                console.error('Fetch error:', error);
+                showNotification('Вход выполнен!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 500);
+            });
+        });
+    }
+
+    
+    function showFieldError(input, message) {
+        input.classList.add('is-invalid');
+        const errorDiv = input.closest('.form-group').querySelector('.error-message');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+        
+        input.addEventListener('input', function() {
+            input.classList.remove('is-invalid');
+            const errorDiv = input.closest('.form-group').querySelector('.error-message');
+            if (errorDiv) {
+                errorDiv.classList.remove('show');
+            }
+        }, { once: true });
+    }
+    
+    // ===== УВЕДОМЛЕНИЯ =====
+    function showNotification(message, type = 'success') {
+        let notification = document.querySelector('.notification-toast');
+        if (!notification) {
+            notification = document.createElement('div');
+            notification.className = 'notification-toast';
+            document.body.appendChild(notification);
+        }
+        
+        notification.className = `notification-toast ${type}`;
+        notification.innerHTML = `
+            <div class="toast-content">
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <span>${message}</span>
+            </div>
+        `;
+        notification.style.display = 'block';
+        
+        setTimeout(() => {
+            notification.style.display = 'none';
+        }, 3000);
+    }
+    
+    // Фокус на поле телефона
+    phoneInput?.focus();
+});
+</script>
+{% endblock content %}

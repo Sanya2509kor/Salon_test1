@@ -1,0 +1,428 @@
+/* static/css/services.css - Стили для страницы услуг */
+.services-section {
+    padding: 2rem 0 4rem;
+    background: linear-gradient(180deg, #fff9f8 0%, #ffffff 100%);
+    min-height: 100vh;
+}
+
+/* ===== ЗАГОЛОВКИ ===== */
+.section-header {
+    margin-bottom: 2.5rem;
+}
+
+.section-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(196, 69, 105, 0.1) 0%, rgba(243, 166, 131, 0.1) 100%);
+    color: #c44569;
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+}
+
+.section-subtitle {
+    font-size: 1rem;
+    color: #6c757d;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* ===== СЕТКА УСЛУГ ===== */
+.services-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.service-card-wrapper {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.service-card-wrapper.fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.service-card-wrapper.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.service-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    height: 100%;
+}
+
+.service-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.service-card:active {
+    transform: scale(0.98);
+}
+
+/* ===== ИЗОБРАЖЕНИЕ ===== */
+.service-image-container {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.service-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.service-card:active .service-image {
+    transform: scale(1.05);
+}
+
+/* Бейджи */
+.discount-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: linear-gradient(135deg, #c44569 0%, #b33939 100%);
+    color: white;
+    padding: 0.35rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    z-index: 2;
+}
+
+.popular-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: linear-gradient(135deg, #f7d794 0%, #f3a683 100%);
+    color: #2c3e50;
+    padding: 0.35rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    z-index: 2;
+}
+
+/* ===== КОНТЕНТ КАРТОЧКИ ===== */
+.service-content {
+    padding: 1.2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.service-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.service-description {
+    color: #6c757d;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    flex: 1;
+}
+
+/* ===== ФУТЕР КАРТОЧКИ ===== */
+.service-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.price-wrapper {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.service-price {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #c44569;
+}
+
+.old-price {
+    font-size: 0.9rem;
+    color: #adb5bd;
+    text-decoration: line-through;
+}
+
+.price-unit {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.service-duration {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #6c757d;
+    font-size: 0.8rem;
+}
+
+.service-duration i {
+    color: #c44569;
+}
+
+/* Кнопка записи внутри карточки */
+.service-book-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    background: linear-gradient(135deg, rgba(196, 69, 105, 0.08) 0%, rgba(243, 166, 131, 0.08) 100%);
+    border-radius: 40px;
+    color: #c44569;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.service-book-btn:active {
+    background: linear-gradient(135deg, rgba(196, 69, 105, 0.15) 0%, rgba(243, 166, 131, 0.15) 100%);
+    transform: scale(0.97);
+}
+
+.service-book-btn i {
+    transition: transform 0.2s ease;
+}
+
+.service-book-btn:active i {
+    transform: translateX(3px);
+}
+
+/* ===== ПАГИНАЦИЯ ===== */
+.pagination-wrapper {
+    margin: 2rem 0;
+}
+
+/* ===== CTA БЛОК ===== */
+.cta-section {
+    background: linear-gradient(135deg, #c44569 0%, #f3a683 100%);
+    border-radius: 24px;
+    margin: 2rem 0 0;
+    overflow: hidden;
+}
+
+.cta-content {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: white;
+}
+
+.cta-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.cta-content h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.cta-content p {
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+}
+
+.cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: white;
+    color: #c44569;
+    padding: 0.8rem 1.8rem;
+    border-radius: 44px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+
+.cta-button:active {
+    transform: scale(0.96);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== ПЛАНШЕТЫ (от 768px) ===== */
+@media (min-width: 768px) {
+    .services-section {
+        padding: 3rem 0 5rem;
+    }
+    
+    .section-header {
+        margin-bottom: 3rem;
+    }
+    
+    .section-title {
+        font-size: 2.5rem;
+    }
+    
+    .section-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.8rem;
+    }
+    
+    .service-image-container {
+        height: 220px;
+    }
+    
+    .service-title {
+        font-size: 1.3rem;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .service-card:hover .service-image {
+        transform: scale(1.05);
+    }
+    
+    .service-book-btn:hover {
+        background: linear-gradient(135deg, rgba(196, 69, 105, 0.15) 0%, rgba(243, 166, 131, 0.15) 100%);
+    }
+    
+    .cta-content {
+        padding: 3rem 2rem;
+    }
+    
+    .cta-content h2 {
+        font-size: 1.8rem;
+    }
+    
+    .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* ===== ДЕСКТОП (от 1024px) ===== */
+@media (min-width: 1024px) {
+    .services-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+    
+    .service-image-container {
+        height: 250px;
+    }
+    
+    .section-title {
+        font-size: 3rem;
+    }
+}
+
+/* ===== ОЧЕНЬ МАЛЕНЬКИЕ ТЕЛЕФОНЫ (до 380px) ===== */
+@media (max-width: 380px) {
+    .services-section {
+        padding: 1rem 0 3rem;
+    }
+    
+    .service-image-container {
+        height: 200px;
+    }
+    
+    .service-title {
+        font-size: 1.1rem;
+    }
+    
+    .service-price {
+        font-size: 1.1rem;
+    }
+    
+    .cta-content {
+        padding: 1.5rem 1rem;
+    }
+    
+    .cta-content h2 {
+        font-size: 1.3rem;
+    }
+}
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Для пользователей, которые предпочитают меньше анимации */
+@media (prefers-reduced-motion: reduce) {
+    .service-card-wrapper,
+    .service-card,
+    .service-image,
+    .service-book-btn,
+    .cta-button {
+        transition: none !important;
+        animation: none !important;
+    }
+    
+    .service-card-wrapper.fade-up,
+    .service-card-wrapper.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

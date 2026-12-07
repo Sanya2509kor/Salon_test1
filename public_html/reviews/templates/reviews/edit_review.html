@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Редактировать отзыв | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="review-page">
+    <div class="container">
+        <div class="review-form-container">
+            <div class="review-form-card">
+                <div class="form-header">
+                    <div class="form-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h1 class="form-title">Редактировать отзыв</h1>
+                    <p class="form-subtitle">Измените ваш отзыв</p>
+                </div>
+
+                <form method="post" id="editForm" class="review-form">
+                    {% csrf_token %}
+                    
+                    <div class="rating-section">
+                        <label class="rating-label">Ваша оценка</label>
+                        <div class="stars-rating" id="starsRating">
+                            {% for i in "54321" %}
+                            <input type="radio" name="stars" value="{{ i }}" id="star{{ i }}" class="star-input"
+                                   {% if form.stars.value == i|add:0 %}checked{% endif %}>
+                            <label for="star{{ i }}" class="star-label" data-value="{{ i }}">
+                                <i class="fas fa-star"></i>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="error-message" id="starsError"></div>
+                    </div>
+
+                    <div class="comment-section">
+                        <label for="id_comment" class="comment-label">
+                            <i class="fas fa-comment"></i>
+                            Ваш комментарий
+                        </label>
+                        <div class="comment-wrapper">
+                            {{ form.comment }}
+                            <div class="comment-counter">
+                                <span id="charCount">0</span>/500
+                            </div>
+                        </div>
+                        <div class="error-message" id="commentError"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary-custom" id="submitBtn">
+                            <span class="btn-text">
+                                <i class="fas fa-save"></i>
+                                Сохранить изменения
+                            </span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Сохранение...
+                            </span>
+                        </button>
+                        <a href="{% url 'reviews:my_reviews' %}" class="btn-secondary-custom">
+                            <i class="fas fa-times"></i>
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Работа со звёздами
+    const stars = document.querySelectorAll('#starsRating .star-label');
+    const starInputs = document.querySelectorAll('#starsRating .star-input');
+    
+    function updateStarsDisplay(value) {
+        stars.forEach(star => {
+            const starValue = parseInt(star.getAttribute('data-value'));
+            star.style.color = starValue <= value ? '#f7d794' : '#e5e7eb';
+        });
+    }
+    
+    starInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            updateStarsDisplay(parseInt(this.value));
+            document.getElementById('starsError')?.classList.remove('show');
+        });
+    });
+    
+    stars.forEach(star => {
+        star.addEventListener('mouseenter', function() {
+            updateStarsDisplay(parseInt(this.getAttribute('data-value')));
+        });
+    });
+    
+    const starsContainer = document.getElementById('starsRating');
+    if (starsContainer) {
+        starsContainer.addEventListener('mouseleave', function() {
+            const checked = document.querySelector('#starsRating .star-input:checked');
+            if (checked) updateStarsDisplay(parseInt(checked.value));
+            else stars.forEach(star => star.style.color = '#e5e7eb');
+        });
+    }
+    
+    // Подсчёт символов
+    const commentField = document.getElementById('id_comment');
+    const charCount = document.getElementById('charCount');
+    if (commentField && charCount) {
+        charCount.textContent = commentField.value.length;
+        commentField.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            charCount.style.color = length > 450 ? '#dc3545' : length > 400 ? '#f59e0b' : '#6c757d';
+        });
+    }
+    
+    // Валидация формы - ИСПРАВЛЕНО: используем правильный ID формы
+    const editForm = document.getElementById('editForm');
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Очистка ошибок
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            
+            let isValid = true;
+            
+            // Проверка рейтинга
+            const rating = document.querySelector('#starsRating .star-input:checked');
+            if (!rating) {
+                document.getElementById('starsError').textContent = 'Пожалуйста, выберите оценку';
+                document.getElementById('starsError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Проверка комментария
+            const comment = commentField.value.trim();
+            if (!comment) {
+                document.getElementById('commentError').textContent = 'Пожалуйста, введите комментарий';
+                document.getElementById('commentError').classList.add('show');
+                isValid = false;
+            } else if (comment.length < 10) {
+                document.getElementById('commentError').textContent = 'Комментарий должен содержать не менее 10 символов';
+                document.getElementById('commentError').classList.add('show');
+                isValid = false;
+            } else if (comment.length > 500) {
+                document.getElementById('commentError').textContent = 'Комментарий не должен превышать 500 символов';
+                document.getElementById('commentError').classList.add('show');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            // Показываем индикатор загрузки
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoading = submitBtn.querySelector('.btn-loading');
+            
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'flex';
+            submitBtn.disabled = true;
+            
+            // Отправляем форму обычным способом
+            editForm.submit();  // ИСПРАВЛЕНО: используем editForm вместо reviewForm
+        });
+    }
+    
+    // Функция showNotification (если нужна)
+    function showNotification(message, type) {
+        let notification = document.querySelector('.notification-toast');
+        if (!notification) {
+            notification = document.createElement('div');
+            notification.className = 'notification-toast';
+            document.body.appendChild(notification);
+        }
+        notification.className = `notification-toast ${type}`;
+        notification.innerHTML = `<div class="toast-content"><i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span></div>`;
+        notification.style.display = 'block';
+        setTimeout(() => notification.style.display = 'none', 3000);
+    }
+    
+    // Инициализация звёзд
+    const initialChecked = document.querySelector('#starsRating .star-input:checked');
+    if (initialChecked) updateStarsDisplay(parseInt(initialChecked.value));
+});
+</script>
+{% endblock content %}

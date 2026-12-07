@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="services-section">
+    <div class="container">
+        <!-- ===== НОВОЕ: УВЕДОМЛЕНИЕ О TELEGRAM ===== -->
+        {% if user.is_authenticated %}
+            {% if not user.telegram_chat_id or not user.telegram_notifications_enabled %}
+            <div class="telegram-notification" style="
+                background: linear-gradient(135deg, #f0f7ff 0%, #e8f0fe 100%);
+                border: 1px solid #1a73e8;
+                border-radius: 12px;
+                padding: 16px 24px;
+                margin-bottom: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 12px;
+            ">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <i class="fab fa-telegram" style="font-size: 28px; color: #1a73e8;"></i>
+                    <div>
+                        <div style="font-weight: 600; color: #1a1a2e; font-size: 15px;">
+                            <i class="fas fa-bell" style="color: #e94560; margin-right: 6px;"></i>
+                            Подключите Telegram уведомления
+                        </div>
+                        <div style="color: #555; font-size: 13px; margin-top: 2px;">
+                            {% if not user.telegram_chat_id %}
+                                Вы ещё не привязали Chat ID. 
+                            {% elif not user.telegram_notifications_enabled %}
+                                Уведомления отключены.
+                            {% endif %}
+                            Получайте напоминания о записях прямо в Telegram!
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <!-- <a href="https://t.me/{{ telegram_bot_username|default:'BeautyStudiotest22Bot' }}" 
+                       target="_blank" 
+                       style="
+                           background: #0088cc; 
+                           color: #fff; 
+                           padding: 8px 18px; 
+                           border-radius: 8px; 
+                           text-decoration: none; 
+                           font-weight: 500; 
+                           font-size: 14px;
+                           display: inline-flex;
+                           align-items: center;
+                           gap: 6px;
+                           transition: all 0.3s;
+                       "
+                       onmouseover="this.style.background='#0077b3'"
+                       onmouseout="this.style.background='#0088cc'">
+                        <i class="fab fa-telegram"></i> Перейти в бота
+                    </a> -->
+                    <a href="{% url 'user:profile' %}?tab=settings#telegram-group" 
+                       style="
+                           background: #1a73e8; 
+                           color: #fff; 
+                           padding: 8px 18px; 
+                           border-radius: 8px; 
+                           text-decoration: none; 
+                           font-weight: 500; 
+                           font-size: 14px;
+                           display: inline-flex;
+                           align-items: center;
+                           gap: 6px;
+                           transition: all 0.3s;
+                       "
+                       onmouseover="this.style.background='#1557b0'"
+                       onmouseout="this.style.background='#1a73e8'">
+                        <i class="fas fa-user-cog"></i> Настроить в профиле
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+        <!-- Заголовок -->
+        <div class="section-header text-center">
+            <span class="section-badge">Наши услуги</span>
+            <h1 class="section-title">{{ title_text }}</h1>
+            <p class="section-subtitle">{{ text }}</p>
+        </div>
+
+        <!-- Сетка услуг -->
+        <div class="services-grid">
+            {% for product in goods %}
+                {% if product.show and product.image %}
+                <div class="service-card-wrapper">
+                    <a href="{{ product.slug }}" class="service-card-link">
+                        <div class="service-card">
+                            <div class="service-image-container">
+                                <img src="{{ product.image.url }}" 
+                                     alt="{{ product.name }}" 
+                                     class="service-image"
+                                     loading="lazy">
+                                
+                                <!-- Бейдж скидки -->
+                                {% if product.has_discount %}
+                                <div class="discount-badge">
+                                    <i class="fas fa-tag"></i> -{{ product.get_discount_percent }}%
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Бейдж "Популярное" (можно добавить в модель) -->
+                                {% if product.is_popular %}
+                                <div class="popular-badge">
+                                    <i class="fas fa-fire"></i> Популярное
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="service-content">
+                                <h3 class="service-title">{{ product.name }}</h3>
+                                <p class="service-description">{{ product.description|truncatewords:15 }}</p>
+                                
+                                <div class="service-footer">
+                                    <div class="price-wrapper">
+                                        {% if product.has_discount %}
+                                            <span class="old-price">{{ product.price }} ₽</span>
+                                            <span class="service-price">{{ product.get_discounted_price|floatformat:0 }} ₽</span>
+                                        {% else %}
+                                            <span class="service-price">{{ product.price }} ₽</span>
+                                        {% endif %}
+                                        {% if product.price_str %}
+                                            <span class="price-unit">{{ product.price_str }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    {% if product.make_time %}
+                                    <div class="service-duration">
+                                        <i class="fas fa-clock"></i>
+                                        <span>{{ product.make_time }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Кнопка записи -->
+                                <div class="service-book-btn">
+                                    <span>Записаться</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if page_obj.has_other_pages %}
+        <div class="pagination-wrapper">
+            {% include "pagination.html" %}
+        </div>
+        {% endif %}
+
+        <!-- CTA блок -->
+        <div class="cta-section">
+            <div class="cta-content">
+                <div class="cta-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h2>Не нашли нужный вариант?</h2>
+                <p>Свяжитесь со мной для индивидуальной консультации</p>
+                <a href="{% url 'about:contacts' %}" class="cta-button">
+                    <i class="fas fa-phone-alt"></i>
+                    Связаться со мной
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Анимация карточек при скролле
+    const cards = document.querySelectorAll('.service-card-wrapper');
+        // ===== ПРОВЕРКА ПАРАМЕТРА В URL =====
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('telegram') === 'setup') {
+        // Перенаправляем на профиль с якорем
+        window.location.href = "{% url 'user:profile' %}#settings-tab";
+    }
+    
+    if (cards.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, index * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '50px' });
+        
+        cards.forEach(card => {
+            card.classList.add('fade-up');
+            observer.observe(card);
+        });
+    } else {
+        cards.forEach(card => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        });
+    }
+    
+    // Обработка клика по кнопке записи (чтобы не срабатывала ссылка дважды)
+    document.querySelectorAll('.service-book-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const link = btn.closest('.service-card-link');
+            if (link) {
+                window.location.href = link.href + '?book=true';
+            }
+        });
+    });
+});
+</script>
+{% endblock content %}

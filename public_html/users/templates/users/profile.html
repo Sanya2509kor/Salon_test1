@@ -1,0 +1,1013 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Мой профиль | BeautyStudio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="container">
+        <!-- Шапка профиля -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <div class="avatar-container" id="avatarContainer">
+                    {% if user.image %}
+                        <img src="{{ user.image.url }}" alt="Аватар" class="avatar-img" id="avatarImg">
+                    {% else %}
+                        <div class="avatar-placeholder" id="avatarPlaceholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                    <label class="avatar-upload" for="id_image">
+                        <i class="fas fa-camera"></i>
+                        <input type="file" id="id_image" name="image" accept="image/*" style="display: none;">
+                    </label>
+                </div>
+                <h1 class="profile-name">{{ user.first_name|default:user.username }}</h1>
+                <p class="profile-role">{{ user.is_admin|yesno:"Администратор,Клиент" }}</p>
+            </div>
+        </div>
+
+        <!-- Мобильные вкладки -->
+        <div class="mobile-tabs d-lg-none">
+            <button class="tab-btn active" data-tab="appointments">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Записи</span>
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                <i class="fas fa-user-cog"></i>
+                <span>Настройки</span>
+            </button>
+        </div>
+
+        <!-- Контент -->
+        <div class="profile-content">
+            <!-- Вкладка "Записи" -->
+            <div class="content-tab active" id="appointments-tab">
+                {% if current_app or future_app or past_app %}
+                    <!-- Сегодня -->
+                    {% if current_app %}
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-sun"></i>
+                                <span>Сегодня</span>
+                                <span class="badge">{{ current_app|length }}</span>
+                            </h2>
+                        </div>
+                        <div class="appointments-list">
+                            {% for appointment in current_app %}
+                            <div class="appointment-item today">
+                                <div class="appointment-time">
+                                    <span class="time-badge">{{ appointment.time.time|time:"H:i" }}</span>
+                                </div>
+                                <div class="appointment-info">
+                                    <h3 class="appointment-service">{{ appointment.product.name }}</h3>
+                                    <div class="appointment-meta">
+                                        <span class="meta-item">
+                                            <i class="fas fa-clock"></i>
+                                            {{ appointment.product.make_time|default:"1 час" }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="appointment-status status-today">
+                                    <i class="fas fa-bell"></i> Сегодня
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Ближайшие -->
+                    {% if future_app %}
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-calendar-week"></i>
+                                <span>Ближайшие записи</span>
+                                <span class="badge">{{ future_app|length }}</span>
+                            </h2>
+                        </div>
+                        <div class="appointments-list">
+                            {% for appointment in future_app %}
+                            <div class="appointment-item upcoming">
+                                <div class="appointment-date">
+                                    <span class="date-day">{{ appointment.date.date|date:"d" }}</span>
+                                    <span class="date-month">{{ appointment.date.date|date:"M" }}</span>
+                                </div>
+                                <div class="appointment-info">
+                                    <h3 class="appointment-service">{{ appointment.product.name }}</h3>
+                                    <div class="appointment-meta">
+                                        <span class="meta-item">
+                                            <i class="fas fa-clock"></i>
+                                            {{ appointment.time.time|time:"H:i" }}
+                                        </span>
+                                        <span class="meta-item days-left">
+                                            <i class="fas fa-hourglass-half"></i>
+                                            через {{ appointment.date.date|timeuntil:today }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- <button class="btn-cancel" onclick="cancelAppointment({{ appointment.id }})" title="Отменить запись">
+                                    <i class="fas fa-times"></i>
+                                </button> -->
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="card-note">
+                            <i class="fas fa-info-circle"></i>
+                            Для отмены записи свяжитесь с мастером. Отмена возможна за 2 дня до начала.
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- История -->
+                    {% if past_app %}
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-history"></i>
+                                <span>История посещений</span>
+                                <span class="badge">{{ past_app|length }}</span>
+                            </h2>
+                        </div>
+                        <div class="appointments-list">
+                            {% for appointment in past_app %}
+                            <div class="appointment-item past">
+                                <div class="appointment-date">
+                                    <span class="date-day">{{ appointment.date.date|date:"d" }}</span>
+                                    <span class="date-month">{{ appointment.date.date|date:"M" }}</span>
+                                </div>
+                                <div class="appointment-info">
+                                    <h3 class="appointment-service">{{ appointment.product.name }}</h3>
+                                    <div class="appointment-meta">
+                                        <span class="meta-item">
+                                            <i class="fas fa-clock"></i>
+                                            {{ appointment.time.time|time:"H:i" }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="appointment-status status-past">
+                                    <i class="fas fa-check-circle"></i> Выполнено
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Кнопка новой записи -->
+                    <div class="fab-button">
+                        <a href="{% url 'order:appointment' %}" class="fab-link">
+                            <i class="fas fa-plus"></i>
+                            <span>Новая запись</span>
+                        </a>
+                    </div>
+
+                {% else %}
+                    <!-- Пустое состояние -->
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                        <h3>У вас пока нет записей</h3>
+                        <p>Запишитесь на первую услугу и начните свой путь к красоте</p>
+                        <a href="{% url 'order:appointment' %}" class="btn-primary">
+                            <i class="fas fa-spa"></i>
+                            Записаться
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Вкладка "Настройки" -->
+            <div class="content-tab" id="settings-tab">
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Редактирование профиля</span>
+                        </h2>
+                    </div>
+
+                    <form action="{% url 'user:profile' %}" method="post" enctype="multipart/form-data" class="profile-form" id="profileForm">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label for="id_first_name">
+                                <i class="fas fa-user"></i>
+                                <span>Имя</span>
+                            </label>
+                            {{ form.first_name }}
+                            <div class="form-hint">Как к вам обращаться</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_username">
+                                <i class="fas fa-at"></i>
+                                <span>Логин</span>
+                            </label>
+                            {{ form.username }}
+                            <div class="form-hint">Уникальный никнейм</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_phone_number">
+                                <i class="fas fa-phone-alt"></i>
+                                <span>Телефон</span>
+                            </label>
+                            <input type="text" 
+                                   id="id_phone_number" 
+                                   name="phone_number" 
+                                   value="{{ form.phone_number.value|default:'' }}" 
+                                   readonly 
+                                   class="form-control readonly">
+                            <div class="form-hint">
+                                {% if form.phone_number.value|slice:":3" == 'tg_' %}
+                                    <i class="fas fa-plus-circle"></i>
+                                    Нажмите, чтобы добавить номер через Telegram
+                                {% else %}
+                                    <i class="fas fa-lock"></i>
+                                    Телефон нельзя изменить самостоятельно
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- <div class="form-group">
+                            <label for="id_email">
+                                <i class="fas fa-envelope"></i>
+                                <span>Email</span>
+                            </label>
+                            {{ form.email }}
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                Для получения уведомлений и акций
+                            </div>
+                        </div> -->
+
+                        <!-- ==================== НОВЫЙ БЛОК: TELEGRAM ==================== -->
+                        <div class="form-group telegram-group" id="telegram-group">
+                            <label class="form-label">
+                                <i class="fab fa-telegram"></i>
+                                <span>Telegram уведомления</span>
+                            </label>
+                            
+                            <!-- Поле для Chat ID -->
+                            <div class="input-wrapper">
+                                <i class="fab fa-telegram input-icon"></i>
+                                <input type="text" 
+                                       class="form-input" 
+                                       id="id_telegram_chat_id" 
+                                       name="telegram_chat_id"
+                                       value="{{ form.telegram_chat_id.value|default_if_none:'' }}"
+                                       placeholder="Введите ваш Chat ID из бота">
+                            </div>
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Нажмите /start в нашем боте, чтобы получить Chat ID</span>
+                            </div>
+                            
+                            <!-- Кнопки: Перейти в бота + Копировать @username -->
+                            <div class="telegram-buttons-group">
+                                <!-- Кнопка перехода в бота -->
+                                <a href="https://t.me/{{ telegram_bot_username|default:'BeautyStudiotest22Bot' }}" 
+                                   target="_blank" 
+                                   class="btn-telegram-bot">
+                                    <i class="fab fa-telegram"></i>
+                                    <span>Перейти в бота</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                                
+                                <!-- Кнопка копирования @username бота -->
+                                <button type="button" class="btn-copy-bot" id="copyBotUsername" data-bot-username="{{ telegram_bot_username|default:'BeautyStudiotest22Bot' }}">
+                                    <i class="fas fa-copy"></i>
+                                    <span>Копировать @{{ telegram_bot_username|default:'BeautyStudiotest22Bot' }}</span>
+                                </button>
+                            </div>
+                            
+                            <!-- Кнопка "Сохранить Chat ID" (отдельно) -->
+                            <div class="telegram-save-group">
+                                <button type="button" class="btn-save-chatid" id="saveChatIdBtn">
+                                    <i class="fas fa-save"></i>
+                                    <span>Сохранить Chat ID</span>
+                                </button>
+                                <span class="save-hint">Сохранит только Chat ID без обновления остальных полей</span>
+                            </div>
+                            
+                            <!-- Чекбокс включения уведомлений -->
+                            <div class="telegram-checkbox">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" 
+                                           id="id_telegram_notifications_enabled" 
+                                           name="telegram_notifications_enabled"
+                                           {% if form.telegram_notifications_enabled.value %}checked{% endif %}>
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-text">
+                                        <i class="fas fa-bell"></i>
+                                        Получать уведомления о записях в Telegram
+                                    </span>
+                                </label>
+                            </div>
+                            
+                            <!-- Текущий статус -->
+                            <div class="telegram-status" id="telegramStatus">
+                                <span class="status-label">Статус:</span>
+                                {% if user.telegram_chat_id and user.telegram_notifications_enabled %}
+                                    <span class="status-active"><i class="fas fa-check-circle"></i> Подключено ✅</span>
+                                {% elif user.telegram_chat_id and not user.telegram_notifications_enabled %}
+                                    <span class="status-waiting"><i class="fas fa-clock"></i> Ожидает включения ⏳</span>
+                                {% elif not user.telegram_chat_id and user.telegram_notifications_enabled %}
+                                    <span class="status-waiting"><i class="fas fa-clock"></i> Ожидает Chat ID ⏳</span>
+                                {% else %}
+                                    <span class="status-inactive"><i class="fas fa-times-circle"></i> Не подключено ❌</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <!-- ==================== КОНЕЦ БЛОКА TELEGRAM ==================== -->
+
+                        <!-- Админ-панель -->
+                        {% if user.is_admin or user.is_staff %}
+                        <div class="admin-section">
+                            <h3 class="admin-title">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Панель управления</span>
+                            </h3>
+                            <div class="admin-buttons">
+                                <a href="{% url 'admin:index' %}" class="admin-btn">
+                                    <i class="fas fa-cog"></i>
+                                    <span>Админка</span>
+                                </a>
+                                <a href="{% url 'order:list_orders_today' %}" class="admin-btn">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <span>Записи на сегодня</span>
+                                </a>
+                                <a href="{% url 'order:list_orders' %}" class="admin-btn">
+                                    <i class="fas fa-list-alt"></i>
+                                    <span>Все записи</span>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save" id="saveBtn">
+                                <i class="fas fa-save"></i>
+                                <span>Сохранить все изменения</span>
+                            </button>
+                            <a href="{% url 'user:logout' %}" class="btn-logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Выйти</span>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомление -->
+<div id="notificationToast" class="notification-toast" style="display: none;">
+    <div class="toast-content">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+</div>
+
+<!-- ===== СТИЛИ ===== -->
+<style>
+    /* Стили для Telegram блока */
+    .telegram-group {
+        background: linear-gradient(135deg, #f0f7ff 0%, #e8f0fe 100%);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #d4e4f7;
+        margin-top: 20px;
+    }
+    
+    .telegram-group .form-label {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1a73e8;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .telegram-group .form-label i {
+        font-size: 1.3rem;
+    }
+    
+    .input-wrapper {
+        position: relative;
+        margin-bottom: 8px;
+    }
+    
+    .input-wrapper .input-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #1a73e8;
+        font-size: 1.1rem;
+    }
+    
+    .input-wrapper .form-input {
+        padding-left: 40px;
+        padding-right: 15px;
+        height: 46px;
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        width: 100%;
+        font-size: 1rem;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    .input-wrapper .form-input:focus {
+        border-color: #1a73e8;
+        box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        outline: none;
+    }
+    
+    .form-hint {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .form-hint i {
+        color: #1a73e8;
+    }
+    
+    /* Кнопки Telegram */
+    .telegram-buttons-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .btn-telegram-bot {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #0088cc;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-telegram-bot:hover {
+        background: #0077b3;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 136, 204, 0.4);
+        text-decoration: none;
+    }
+    
+    .btn-telegram-bot i {
+        font-size: 1.2rem;
+    }
+    
+    .btn-copy-bot {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #34a853;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-copy-bot:hover {
+        background: #2d9248;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 168, 83, 0.4);
+    }
+    
+    .btn-copy-bot.copied {
+        background: #1a73e8;
+    }
+    
+    .btn-copy-bot i {
+        font-size: 1.2rem;
+    }
+    
+    /* Кнопка сохранения Chat ID */
+    .telegram-save-group {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed #d4e4f7;
+    }
+    
+    .btn-save-chatid {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #1a73e8;
+        color: #fff;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-save-chatid:hover {
+        background: #1557b0;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
+    }
+    
+    .btn-save-chatid:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .save-hint {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .telegram-checkbox {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #d4e4f7;
+    }
+    
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        font-size: 1rem;
+        position: relative;
+        padding-left: 35px;
+        user-select: none;
+    }
+    
+    .checkbox-label input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+    }
+    
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 24px;
+        width: 24px;
+        background-color: #fff;
+        border: 2px solid #ced4da;
+        border-radius: 6px;
+        transition: all 0.3s;
+    }
+    
+    .checkbox-label:hover input ~ .checkmark {
+        border-color: #1a73e8;
+    }
+    
+    .checkbox-label input:checked ~ .checkmark {
+        background-color: #1a73e8;
+        border-color: #1a73e8;
+    }
+    
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+    
+    .checkbox-label input:checked ~ .checkmark:after {
+        display: block;
+    }
+    
+    .checkbox-label .checkmark:after {
+        left: 8px;
+        top: 4px;
+        width: 6px;
+        height: 12px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+    
+    .checkbox-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #333;
+    }
+    
+    .checkbox-text i {
+        color: #1a73e8;
+        font-size: 1.1rem;
+    }
+    
+    /* Статус */
+    .telegram-status {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #d4e4f7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.95rem;
+    }
+    
+    .status-label {
+        color: #6c757d;
+    }
+    
+    .status-active {
+        color: #28a745;
+    }
+    
+    .status-waiting {
+        color: #ffc107;
+    }
+    
+    .status-inactive {
+        color: #dc3545;
+    }
+    
+    .telegram-status i {
+        margin-right: 4px;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ===== ВКЛАДКИ =====
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contentTabs = document.querySelectorAll('.content-tab');
+    
+    // Функция переключения вкладки
+    function switchTab(tabId) {
+        const tab = document.querySelector(`[data-tab="${tabId}"]`);
+        if (!tab) return;
+        
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        
+        contentTabs.forEach(ct => {
+            ct.classList.remove('active');
+            if (ct.id === `${tabId}-tab`) {
+                ct.classList.add('active');
+            }
+        });
+    }
+    
+    // ===== ОБРАБОТКА ПАРАМЕТРА URL =====
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (urlParams.get('tab') === 'settings') {
+        switchTab('settings');
+        
+        setTimeout(function() {
+            const telegramGroup = document.getElementById('telegram-group');
+            if (telegramGroup) {
+                telegramGroup.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                // Подсветка
+                telegramGroup.style.transition = 'box-shadow 0.5s ease';
+                telegramGroup.style.boxShadow = '0 0 0 3px #1a73e8, 0 0 20px rgba(26, 115, 232, 0.3)';
+                setTimeout(function() {
+                    telegramGroup.style.boxShadow = 'none';
+                }, 3000);
+            }
+        }, 500);
+    }
+    
+    // ===== ОБРАБОТЧИКИ КЛИКОВ ПО ВКЛАДКАМ =====
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetTab = this.dataset.tab;
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            contentTabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.id === `${targetTab}-tab`) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            if (!urlParams.get('tab')) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    });
+    
+    // ===== ЗАГРУЗКА АВАТАРА =====
+    const avatarInput = document.getElementById('id_image');
+    if (avatarInput) {
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.match('image.*')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const avatarImg = document.getElementById('avatarImg');
+                    const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+                    
+                    if (avatarImg) {
+                        avatarImg.src = e.target.result;
+                    } else if (avatarPlaceholder) {
+                        avatarPlaceholder.innerHTML = `<img src="${e.target.result}" alt="Аватар" class="avatar-img">`;
+                        avatarPlaceholder.classList.add('has-image');
+                    }
+                };
+                reader.readAsDataURL(file);
+                
+                const formData = new FormData();
+                formData.append('image', file);
+                formData.append('update_avatar', 'true');
+                
+                fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Аватар обновлён', 'success');
+                        if (data.image_url) {
+                            const img = document.getElementById('avatarImg');
+                            if (img) {
+                                img.src = data.image_url + '?t=' + new Date().getTime();
+                            }
+                        }
+                    } else {
+                        showNotification(data.error || 'Ошибка загрузки аватара', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Ошибка соединения при загрузке аватара', 'error');
+                });
+            } else {
+                showNotification('Пожалуйста, выберите изображение', 'error');
+            }
+        });
+    }
+    
+    // ===== КОПИРОВАНИЕ @USERNAME БОТА =====
+    const copyBotBtn = document.getElementById('copyBotUsername');
+    if (copyBotBtn) {
+        copyBotBtn.addEventListener('click', function() {
+            const botUsername = this.dataset.botUsername;
+            const fullText = '@' + botUsername;
+            
+            navigator.clipboard.writeText(fullText).then(() => {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i><span>Скопировано!</span>';
+                this.classList.add('copied');
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.classList.remove('copied');
+                }, 2500);
+                
+                showNotification('Username бота скопирован: ' + fullText, 'success');
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = fullText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                showNotification('Username бота скопирован: ' + fullText, 'success');
+            });
+        });
+    }
+    
+    // ===== СОХРАНЕНИЕ CHAT ID =====
+    const saveChatIdBtn = document.getElementById('saveChatIdBtn');
+    if (saveChatIdBtn) {
+        saveChatIdBtn.addEventListener('click', function() {
+            const chatIdInput = document.getElementById('id_telegram_chat_id');
+            const chatId = chatIdInput.value.trim();
+            
+            if (!chatId) {
+                showNotification('Пожалуйста, введите Chat ID', 'error');
+                chatIdInput.focus();
+                return;
+            }
+            
+            if (!/^-?\d+$/.test(chatId)) {
+                showNotification('Chat ID должен состоять только из цифр', 'error');
+                chatIdInput.focus();
+                return;
+            }
+            
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Сохранение...</span>';
+            
+            const formData = new FormData();
+            formData.append('telegram_chat_id', chatId);
+            formData.append('update_telegram_chatid', 'true');
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Chat ID успешно сохранён!', 'success');
+                    updateTelegramStatus();
+                } else {
+                    showNotification(data.error || 'Ошибка сохранения Chat ID', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Ошибка соединения', 'error');
+            })
+            .finally(() => {
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-save"></i><span>Сохранить Chat ID</span>';
+            });
+        });
+    }
+
+    // ===== ОБНОВЛЕНИЕ СТАТУСА =====
+    function updateTelegramStatus() {
+        const chatIdInput = document.getElementById('id_telegram_chat_id');
+        const checkbox = document.getElementById('id_telegram_notifications_enabled');
+        const statusDiv = document.getElementById('telegramStatus');
+        
+        if (!statusDiv) return;
+        
+        const chatId = chatIdInput.value.trim();
+        const enabled = checkbox.checked;
+        
+        let statusHtml = '<span class="status-label">Статус:</span>';
+        
+        if (chatId && enabled) {
+            statusHtml += '<span class="status-active"><i class="fas fa-check-circle"></i> Подключено ✅</span>';
+        } else if (chatId && !enabled) {
+            statusHtml += '<span class="status-waiting"><i class="fas fa-clock"></i> Ожидает включения ⏳</span>';
+        } else if (!chatId && enabled) {
+            statusHtml += '<span class="status-waiting"><i class="fas fa-clock"></i> Ожидает Chat ID ⏳</span>';
+        } else {
+            statusHtml += '<span class="status-inactive"><i class="fas fa-times-circle"></i> Не подключено ❌</span>';
+        }
+        
+        statusDiv.innerHTML = statusHtml;
+    }
+    
+    // ===== СОХРАНЕНИЕ СОСТОЯНИЯ ЧЕКБОКСА =====
+    const telegramCheckbox = document.getElementById('id_telegram_notifications_enabled');
+    if (telegramCheckbox) {
+        let initialChecked = telegramCheckbox.checked;
+        
+        telegramCheckbox.addEventListener('change', function() {
+            const isChecked = this.checked;
+            
+            this.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('telegram_notifications_enabled', isChecked ? 'on' : 'off');
+            formData.append('update_telegram_enabled', 'true');
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message || 'Настройки уведомлений обновлены', 'success');
+                    updateTelegramStatus();
+                    initialChecked = isChecked;
+                } else {
+                    showNotification(data.error || 'Ошибка обновления', 'error');
+                    this.checked = initialChecked;
+                    updateTelegramStatus();
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                showNotification('Ошибка соединения', 'error');
+                this.checked = initialChecked;
+                updateTelegramStatus();
+            })
+            .finally(() => {
+                this.disabled = false;
+            });
+        });
+    }
+    
+    // ===== УВЕДОМЛЕНИЯ =====
+    function showNotification(message, type = 'success') {
+        const toast = document.getElementById('notificationToast');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        toast.className = `notification-toast ${type}`;
+        toastMessage.textContent = message;
+        toast.style.display = 'block';
+        
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+    
+    // ===== АНИМАЦИЯ ПРИ СКРОЛЛЕ =====
+    const animateItems = document.querySelectorAll('.appointment-item, .profile-card');
+    
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('animate-in');
+                    }, index * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '30px' });
+        
+        animateItems.forEach(item => {
+            item.classList.add('animate-on-scroll');
+            observer.observe(item);
+        });
+    } else {
+        animateItems.forEach(item => {
+            item.classList.add('animate-in');
+        });
+    }
+    
+    // ===== ВАЛИДАЦИЯ ФОРМЫ =====
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Сохранение...</span>';
+        });
+    }
+    
+    // Показываем уведомление о сохранении
+    const urlParams2 = new URLSearchParams(window.location.search);
+    if (urlParams2.get('updated') === 'success') {
+        showNotification('Профиль успешно обновлён', 'success');
+    }
+});
+
+// ===== ФУНКЦИЯ ДЛЯ ВНЕШНИХ ВЫЗОВОВ =====
+function showNotification(message, type) {
+    const toast = document.getElementById('notificationToast');
+    const toastMessage = document.getElementById('toastMessage');
+    if (toast && toastMessage) {
+        toast.className = `notification-toast ${type}`;
+        toastMessage.textContent = message;
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+}
+</script>
+{% endblock content %}

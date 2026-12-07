@@ -1,0 +1,386 @@
+/* static/css/notifications.css - Стили для уведомлений */
+:root {
+    --shadow-soft: 0 8px 25px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Контейнер уведомлений */
+.notification-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 9999;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+/* Базовые стили уведомления */
+.alert-notification {
+    pointer-events: auto;
+    border-radius: 16px;
+    border: none;
+    box-shadow: var(--shadow-md);
+    padding: 1rem 1.25rem;
+    animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+/* Типы уведомлений */
+.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+    border-left: 4px solid #28a745;
+}
+
+.alert-danger, .alert-error {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+    border-left: 4px solid #dc3545;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    color: #0c5460;
+    border-left: 4px solid #17a2b8;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    color: #856404;
+    border-left: 4px solid #ffc107;
+}
+
+/* Содержимое уведомления */
+.notification-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.notification-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.notification-message {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* Кнопка закрытия */
+.alert-dismissible {
+    padding-right: 2.5rem;
+}
+
+.btn-close {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    color: inherit;
+    font-size: 0.8rem;
+}
+
+.btn-close:hover {
+    background: rgba(0, 0, 0, 0.2);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.btn-close:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+/* Прогресс-бар */
+.alert-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: currentColor;
+    opacity: 0.3;
+    animation: progressBar 5s linear forwards;
+    border-radius: 0 0 0 4px;
+}
+
+/* Анимации */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutLeft {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+}
+
+@keyframes progressBar {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+.alert-notification.hide {
+    animation: slideOutRight 0.4s ease forwards;
+}
+
+/* Тип уведомления для левой стороны (если нужно) */
+.notification-container-left {
+    left: 20px;
+    right: auto;
+}
+
+.notification-container-left .alert-notification {
+    animation: slideInLeft 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.notification-container-left .alert-notification.hide {
+    animation: slideOutLeft 0.4s ease forwards;
+}
+
+/* Уведомление с иконкой */
+.alert-notification.with-icon {
+    padding-left: 0.75rem;
+}
+
+.alert-notification.with-icon .notification-icon {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Уведомление с заголовком */
+.alert-notification.has-title {
+    padding-top: 0.75rem;
+}
+
+.notification-title {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+}
+
+/* Стек уведомлений */
+.notification-container .alert-notification {
+    margin-bottom: 0;
+}
+
+.notification-container .alert-notification:first-child {
+    animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Уведомление в центре */
+.notification-container-center {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+@media (max-width: 768px) {
+    .notification-container {
+        top: 70px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+    
+    .alert-notification {
+        padding: 0.875rem 1rem;
+        border-radius: 14px;
+    }
+    
+    .notification-message {
+        font-size: 0.85rem;
+    }
+    
+    .btn-close {
+        width: 28px;
+        height: 28px;
+        right: 10px;
+    }
+    
+    .notification-container-center {
+        left: 10px;
+        right: 10px;
+        transform: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .notification-container {
+        top: 60px;
+        gap: 8px;
+    }
+    
+    .alert-notification {
+        padding: 0.75rem 0.875rem;
+        border-radius: 12px;
+    }
+    
+    .notification-message {
+        font-size: 0.8rem;
+    }
+    
+    .notification-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .btn-close {
+        width: 24px;
+        height: 24px;
+        font-size: 0.7rem;
+    }
+}
+
+/* ===== ТЁМНАЯ ТЕМА (опционально) ===== */
+@media (prefers-color-scheme: dark) {
+    .alert-success {
+        background: linear-gradient(135deg, #1e3a2f 0%, #2d4a3a 100%);
+        color: #a7e0b5;
+    }
+    
+    .alert-danger, .alert-error {
+        background: linear-gradient(135deg, #4a1e2a 0%, #5a2a3a 100%);
+        color: #f0a0b0;
+    }
+    
+    .alert-info {
+        background: linear-gradient(135deg, #1e3a4a 0%, #2a4a5a 100%);
+        color: #a0d0e0;
+    }
+    
+    .alert-warning {
+        background: linear-gradient(135deg, #4a3a1e 0%, #5a4a2a 100%);
+        color: #e0c0a0;
+    }
+}
+
+/* ===== УМЕНЬШЕННАЯ АНИМАЦИЯ ===== */
+@media (prefers-reduced-motion: reduce) {
+    .alert-notification,
+    .alert-notification.hide,
+    .alert-progress {
+        animation: none !important;
+    }
+    
+    .btn-close:hover {
+        transform: translateY(-50%) scale(1);
+    }
+}
+
+/* ===== ТОСТ-УВЕДОМЛЕНИЯ (альтернативный стиль) ===== */
+.toast-notification {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.toast-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.75rem 1rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.toast-header i {
+    color: var(--primary);
+}
+
+.toast-body {
+    padding: 1rem;
+}
+
+/* ===== УЛУЧШЕНИЯ ДЛЯ ФОРМ ===== */
+.field-error {
+    color: #dc3545;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.field-error i {
+    font-size: 0.7rem;
+}
+
+/* Анимация пульсации для важных уведомлений */
+.alert-notification.important {
+    animation: slideInRight 0.4s ease, pulse 0.5s ease 0.3s;
+}
+
+.alert-notification.important .alert-progress {
+    animation: progressBar 8s linear forwards;
+}

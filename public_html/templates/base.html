@@ -1,0 +1,708 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <meta name="theme-color" content="#c44569">
+    <meta name="format-detection" content="telephone=no">
+    
+    <title>{% block title %}BeautyStudio — Салон красоты{% endblock %}</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+<meta name="format-detection" content="telephone=no">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- МОБИЛЬНАЯ НАВИГАЦИЯ -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'main:index' %}">
+                <i class="fas fa-spa"></i> BeautyStudio
+            </a>
+            
+            <button class="navbar-toggler" type="button" id="mobileMenuBtn" aria-label="Открыть меню">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Оверлей -->
+            <div class="mobile-overlay" id="mobileOverlay"></div>
+
+
+            <!-- Мобильное меню (выезжающее) -->
+            <div class="mobile-menu" id="mobileMenu">
+                <div class="mobile-menu-header">
+                    <h5>Меню</h5>
+                    <button class="close-menu" id="closeMenuBtn">&times;</button>
+                </div>
+                <div class="mobile-menu-content">
+                    <ul class="mobile-menu-nav">
+                        <li><a href="{% url 'main:index' %}"><i class="fas fa-spa"></i>Услуги</a></li>
+                        <li><a href="{% url 'about:portfolio' %}"><i class="fas fa-images"></i>Портфолио</a></li>
+                        <li><a href="{% url 'about:about' %}"><i class="fas fa-heart"></i>Обо мне</a></li>
+                        <li><a href="{% url 'reviews:reviews' %}"><i class="fas fa-star"></i>Отзывы</a></li>
+                        <li><a href="{% url 'about:contacts' %}"><i class="fas fa-map-pin"></i>Контакты</a></li>
+                    </ul>
+                    <div class="mobile-menu-buttons">
+                        <a href="{% url 'order:appointment' %}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-calendar-alt"></i> Записаться
+                        </a>
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'user:login' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-sign-in-alt"></i> Войти/Регистрация
+                            </a>
+                        {% else %}
+                            <a href="{% url 'user:profile' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-user"></i> Профиль
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Десктопное меню -->
+            <div class="desktop-menu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:index' %}">Услуги</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about:portfolio' %}">Портфолио</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about:about' %}">Обо мне</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'reviews:reviews' %}">Отзывы</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about:contacts' %}">Контакты</a>
+                    </li>
+                </ul>
+                <div class="d-flex gap-2 ms-lg-3">
+                    <a href="{% url 'order:appointment' %}" class="btn btn-primary">
+                        <i class="fas fa-calendar-alt"></i> Записаться
+                    </a>
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'user:login' %}" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </a>
+                    {% else %}
+                        <a href="{% url 'user:profile' %}" class="btn btn-primary">
+                            <i class="fas fa-user"></i> Профиль
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Отступ, чтобы контент не прятался под fixed меню -->
+    <div style="height: 70px;"></div>
+
+    {% include "includes/notifications.html" %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <div class="container">
+            <div class="d-flex flex-column align-items-center">
+                <!-- Заголовок -->
+                <p class="footer-title text-center mb-3">
+                    <i class="fas fa-code"></i> Контакты разработчика
+                </p>
+                
+                <!-- Кнопки -->
+                <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2 flex-wrap justify-content-center">
+                        <a href="mailto:Korchemkins0@yandex.ru" class="footer-email email-link">
+                            <i class="fas fa-envelope"></i> Почта
+                        </a>
+                        <button class="btn-copy" onclick="copyEmail(this)" title="Копировать email">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <a href="https://t.me/I_L0ve_y0u_baby" target="_blank" class="footer-email tg-link">
+                        <i class="fab fa-telegram"></i> Telegram
+                    </a>
+                    <a href="https://vk.com/korchemkin2002" target="_blank" class="footer-email vk-link">
+                        <i class="fab fa-vk"></i> VK
+                    </a>
+                </div>
+                
+                <hr class="my-4 w-100" style="max-width: 400px;">
+                
+                <p class="text-center text-muted small mb-0">
+                    © {% now "Y" %} BeautyStudio — красота, которая всегда с вами
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        /* Стили для заголовка */
+        .footer-title {
+            font-size: 0.9rem;
+            color: rgba(245, 40, 4, 0.7);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        .footer-title i {
+            color: #e94560;
+            margin-right: 8px;
+        }
+        
+        /* Остальные стили как у вас были */
+        .footer-email {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #0616fc;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: rgba(165, 8, 8, 0.08);
+            border: 1px solid rgba(206, 11, 206, 0.1);
+        }
+        
+        .footer-email:hover {
+            transform: translateY(-2px);
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .footer-email.email-link:hover {
+            background: rgba(11, 44, 194, 0.25);
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+        
+        .footer-email.tg-link:hover {
+            background: rgba(0, 136, 204, 0.25);
+            border-color: rgba(0, 136, 204, 0.3);
+        }
+        
+        .footer-email.vk-link:hover {
+            background: rgba(68, 127, 203, 0.25);
+            border-color: rgba(68, 127, 203, 0.3);
+        }
+        
+        .btn-copy {
+            background: rgba(74, 233, 0, 0.822);
+            border: 1px solid rgba(13, 49, 211, 0.15);
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-copy:hover {
+            background: rgba(255, 107, 107, 0.3);
+            border-color: #ff6b6b;
+            transform: scale(1.1);
+        }
+        
+        .btn-copy.copied {
+            background: rgba(46, 213, 115, 0.3);
+            border-color: #2ed573;
+        }
+        
+        .btn-copy.copied i {
+            color: #2ed573;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Копирование email
+        function copyEmail(btn) {
+            const email = "Korchemkins0@yandex.ru";
+            navigator.clipboard.writeText(email).then(() => {
+                const icon = btn.querySelector('i');
+                const oldClass = icon.className;
+                btn.classList.add('copied');
+                icon.className = 'fas fa-check';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    icon.className = oldClass;
+                }, 2000);
+            });
+        }
+
+        // Мобильное меню
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const closeBtn = document.getElementById('closeMenuBtn');
+
+        function openMenu() {
+            mobileMenu.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            mobileMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        menuBtn.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+
+        // Закрытие по клику на оверлей
+        mobileMenu.addEventListener('click', (e) => {
+            if (e.target === mobileMenu) closeMenu();
+        });
+
+        // Закрытие при клике на ссылку
+        document.querySelectorAll('.mobile-menu-nav a').forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+
+        // Анимация при скролле
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-on-scroll');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '50px' });
+
+        document.querySelectorAll('.service-card, .hero .col-lg-6, .portfolio-item').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+
+
+<!-- ===== COOKIE БАННЕР ===== -->
+{% if request.show_cookie_banner %}
+<div id="cookieBanner" class="cookie-banner" role="alert">
+    <div class="cookie-banner-content">
+        <div class="cookie-banner-text">
+            <div class="cookie-banner-header">
+                <i class="fas fa-cookie-bite"></i>
+                <strong>Мы используем cookie</strong>
+            </div>
+            <p class="cookie-banner-description">
+                Мы используем файлы cookie для улучшения работы сайта, анализа трафика и персонализации контента.
+                <a href="{% url 'users:privacy_policy' %}#section8" target="_blank" class="cookie-link">
+                    Подробнее о cookie
+                </a>
+            </p>
+            <div class="cookie-settings" id="cookieSettings" style="display: none;">
+                <div class="cookie-setting-item">
+                    <label class="cookie-setting-label">
+                        <input type="checkbox" checked disabled>
+                        <span>Необходимые cookie</span>
+                        <span class="cookie-setting-badge">всегда включены</span>
+                    </label>
+                    <p class="cookie-setting-desc">Обеспечивают работу сайта и безопасность</p>
+                </div>
+                <div class="cookie-setting-item">
+                    <label class="cookie-setting-label">
+                        <input type="checkbox" id="cookieFunc" checked>
+                        <span>Функциональные cookie</span>
+                    </label>
+                    <p class="cookie-setting-desc">Запоминают ваши настройки и предпочтения</p>
+                </div>
+                <div class="cookie-setting-item">
+                    <label class="cookie-setting-label">
+                        <input type="checkbox" id="cookieAnalytics" checked>
+                        <span>Аналитические cookie</span>
+                    </label>
+                    <p class="cookie-setting-desc">Помогают нам улучшать сайт (Яндекс.Метрика)</p>
+                </div>
+                <div class="cookie-setting-item">
+                    <label class="cookie-setting-label">
+                        <input type="checkbox" id="cookieMarketing" checked>
+                        <span>Маркетинговые cookie</span>
+                    </label>
+                    <p class="cookie-setting-desc">Используются для рекламных целей</p>
+                </div>
+            </div>
+        </div>
+        <div class="cookie-banner-actions">
+            <button class="cookie-btn cookie-btn-settings" id="cookieSettingsBtn">
+                <i class="fas fa-sliders-h"></i>
+                Настроить
+            </button>
+            <button class="cookie-btn cookie-btn-necessary" id="cookieNecessaryBtn">
+                Только необходимое
+            </button>
+            <button class="cookie-btn cookie-btn-accept" id="cookieAcceptBtn">
+                <i class="fas fa-check"></i>
+                Принять все
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ===== СТИЛИ ДЛЯ COOKIE БАННЕРА ===== -->
+<style>
+    /* ===== COOKIE БАННЕР ===== */
+    .cookie-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.15);
+        z-index: 9999;
+        padding: 16px 0;
+        border-top: 3px solid #4a90d9;
+        animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .cookie-banner-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .cookie-banner-text {
+        flex: 1;
+        min-width: 280px;
+    }
+
+    .cookie-banner-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        color: #1a202c;
+        margin-bottom: 4px;
+    }
+
+    .cookie-banner-header i {
+        color: #f59e0b;
+        font-size: 20px;
+    }
+
+    .cookie-banner-description {
+        font-size: 14px;
+        color: #4a5568;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .cookie-link {
+        color: #4a90d9;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+        margin-left: 4px;
+    }
+
+    .cookie-link:hover {
+        color: #357abd;
+        text-decoration: underline;
+    }
+
+    .cookie-banner-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .cookie-btn {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cookie-btn-accept {
+        background: #4a90d9;
+        color: white;
+    }
+
+    .cookie-btn-accept:hover {
+        background: #357abd;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 217, 0.3);
+    }
+
+    .cookie-btn-necessary {
+        background: #e9ecef;
+        color: #4a5568;
+    }
+
+    .cookie-btn-necessary:hover {
+        background: #dee2e6;
+    }
+
+    .cookie-btn-settings {
+        background: transparent;
+        color: #4a5568;
+        border: 1px solid #d1d5db;
+    }
+
+    .cookie-btn-settings:hover {
+        background: #f8f9fa;
+        border-color: #4a90d9;
+        color: #4a90d9;
+    }
+
+    .cookie-settings {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e9ecef;
+        display: none;
+    }
+
+    .cookie-settings.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cookie-setting-item {
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+    }
+
+    .cookie-setting-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .cookie-setting-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        color: #2d3748;
+    }
+
+    .cookie-setting-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #4a90d9;
+        cursor: pointer;
+    }
+
+    .cookie-setting-label input[type="checkbox"]:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .cookie-setting-badge {
+        font-size: 11px;
+        background: #e9ecef;
+        color: #6b7280;
+        padding: 1px 8px;
+        border-radius: 12px;
+        font-weight: 400;
+    }
+
+    .cookie-setting-desc {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 2px 0 0 28px;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .cookie-banner {
+            padding: 12px 0;
+        }
+
+        .cookie-banner-content {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .cookie-banner-text {
+            min-width: unset;
+        }
+
+        .cookie-banner-actions {
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cookie-btn {
+            padding: 6px 16px;
+            font-size: 13px;
+            flex: 1;
+            min-width: 120px;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .cookie-banner-actions {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .cookie-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .cookie-setting-item {
+            padding: 6px 10px;
+        }
+    }
+</style>
+
+<!-- ===== СКРИПТ ДЛЯ COOKIE БАННЕРА ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cookieBanner = document.getElementById('cookieBanner');
+    const cookieSettings = document.getElementById('cookieSettings');
+    const settingsBtn = document.getElementById('cookieSettingsBtn');
+    const acceptBtn = document.getElementById('cookieAcceptBtn');
+    const necessaryBtn = document.getElementById('cookieNecessaryBtn');
+    
+    // Проверяем, есть ли уже согласие
+    if (document.cookie.includes('cookie_consent=true')) {
+        if (cookieBanner) cookieBanner.style.display = 'none';
+        return;
+    }
+    
+    // Функция для сохранения согласия
+    function saveConsent(type = 'all') {
+        const data = {
+            type: type,
+            agreed: true
+        };
+        
+        // Определяем, какие cookie выбраны
+        if (type === 'custom') {
+            data.type = 'custom';
+            data.cookies = {
+                functional: document.getElementById('cookieFunc')?.checked || false,
+                analytics: document.getElementById('cookieAnalytics')?.checked || false,
+                marketing: document.getElementById('cookieMarketing')?.checked || false
+            };
+        }
+        
+        fetch('/user/cookie-consent/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (cookieBanner) {
+                    cookieBanner.style.display = 'none';
+                }
+                // Перезагружаем страницу для применения настроек
+                // location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error saving cookie consent:', error);
+            // Если ошибка, скрываем баннер в любом случае
+            if (cookieBanner) cookieBanner.style.display = 'none';
+        });
+    }
+    
+    // Функция получения CSRF токена
+    function getCsrfToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+               document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || 
+               '';
+    }
+    
+    // Принять все
+    if (acceptBtn) {
+        acceptBtn.addEventListener('click', function() {
+            saveConsent('all');
+        });
+    }
+    
+    // Только необходимое
+    if (necessaryBtn) {
+        necessaryBtn.addEventListener('click', function() {
+            saveConsent('necessary');
+        });
+    }
+    
+    // Настройки
+    if (settingsBtn) {
+        settingsBtn.addEventListener('click', function() {
+            if (cookieSettings) {
+                cookieSettings.classList.toggle('active');
+                if (cookieSettings.classList.contains('active')) {
+                    this.innerHTML = '<i class="fas fa-check"></i> Применить';
+                    this.style.borderColor = '#4a90d9';
+                    this.style.color = '#4a90d9';
+                } else {
+                    this.innerHTML = '<i class="fas fa-sliders-h"></i> Настроить';
+                    this.style.borderColor = '#d1d5db';
+                    this.style.color = '#4a5568';
+                    
+                    // Сохраняем выбранные настройки
+                    saveConsent('custom');
+                }
+            }
+        });
+    }
+    
+    // Закрытие баннера при клике вне его (опционально)
+    // document.addEventListener('click', function(e) {
+    //     if (cookieBanner && !cookieBanner.contains(e.target)) {
+    //         // Не закрываем автоматически
+    //     }
+    // });
+});
+</script>
+</body>
+</html>
